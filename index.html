@@ -12,21 +12,17 @@
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <style>
     :root {
-      /* 自動検知で更新される画面サイズ変数 */
       --app-height: 100dvh;
       --ui-scale: 1;
       --container-max: 960px;
-      --media-max-h: 340px;
       --page-pad: 16px;
 
-      /* クイズごとのテーマカラー変数（JSで動的更新） */
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
-      --primary-soft: rgba(37, 99, 235, 0.1);
+      --primary-soft: rgba(37, 99, 235, 0.11);
       --primary-border: rgba(37, 99, 235, 0.28);
       --bg: #f1f5f9;
 
-      /* クイズごとの文字サイズ倍率 */
       --scale-question: 1;
       --scale-choice: 1;
       --scale-other: 1;
@@ -40,8 +36,8 @@
       --success-soft: #f0fdf4;
       --danger: #dc2626;
       --danger-soft: #fef2f2;
-      --radius: 18px;
-      --shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
     }
 
     * {
@@ -61,7 +57,7 @@
       min-height: var(--app-height);
       display: flex;
       flex-direction: column;
-      padding-bottom: env(safe-area-inset-bottom, 16px);
+      padding-bottom: env(safe-area-inset-bottom, 20px);
       transition: background-color 0.2s ease;
     }
 
@@ -70,7 +66,7 @@
       position: sticky;
       top: 0;
       z-index: 100;
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.95);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
@@ -104,7 +100,6 @@
       text-overflow: ellipsis;
     }
 
-    /* 左上の隠し長押しアイコン */
     .secret-icon-btn {
       position: relative;
       width: 40px;
@@ -189,9 +184,9 @@
       flex-wrap: wrap;
     }
 
-    .gear-icon {
-      width: 17px;
-      height: 17px;
+    .icon-svg {
+      width: 18px;
+      height: 18px;
       flex-shrink: 0;
     }
 
@@ -203,7 +198,7 @@
       position: sticky;
       top: calc(env(safe-area-inset-top, 0px) + 61px);
       z-index: 95;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
     }
 
     .preview-bar-inner {
@@ -216,18 +211,6 @@
       flex-wrap: wrap;
     }
 
-    .preview-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.82rem;
-      font-weight: 800;
-      background: rgba(255, 255, 255, 0.14);
-      padding: 5px 10px;
-      border-radius: 999px;
-      color: #38bdf8;
-    }
-
     .preview-nav-group {
       display: flex;
       align-items: center;
@@ -235,13 +218,31 @@
       flex-wrap: wrap;
     }
 
+    .preview-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      background: rgba(56, 189, 248, 0.18);
+      padding: 5px 10px;
+      border-radius: 999px;
+      color: #38bdf8;
+    }
+
+    .preview-hint {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
     .preview-select {
       width: auto;
-      min-width: 150px;
-      padding: 6px 10px;
-      font-size: 0.85rem;
+      min-width: 145px;
+      padding: 5px 10px;
+      font-size: 0.84rem;
       font-weight: 700;
-      border-radius: 9px;
+      border-radius: 8px;
       border: 1px solid rgba(255, 255, 255, 0.25);
       background: rgba(255, 255, 255, 0.1);
       color: #fff;
@@ -252,7 +253,7 @@
       background: #fff;
     }
 
-    /* ==================== Layout & Common UI ==================== */
+    /* ==================== Main Container & Buttons ==================== */
     .container {
       width: 100%;
       max-width: var(--container-max);
@@ -263,19 +264,14 @@
       flex-direction: column;
     }
 
+    /* Googleフォーム風の中央カラム幅 */
+    body[data-mode="edit"] .container {
+      max-width: 760px;
+    }
+
     body[data-mode="play"] .container,
     body[data-mode="preview"] .container {
       justify-content: center;
-    }
-
-    .card {
-      background: var(--surface);
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-      padding: clamp(16px, 2.5vw, 28px);
-      margin-bottom: 16px;
-      position: relative;
     }
 
     .btn {
@@ -284,9 +280,9 @@
       justify-content: center;
       gap: 6px;
       border: 1px solid transparent;
-      border-radius: 12px;
+      border-radius: 11px;
       padding: 10px 16px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 700;
       cursor: pointer;
       transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
@@ -325,354 +321,458 @@
       color: var(--danger);
     }
 
-    .btn-dark-bar {
-      background: #38bdf8;
-      color: #0f172a;
-      padding: 6px 12px;
-      font-size: 0.84rem;
-      border-radius: 9px;
-    }
-
     .btn-dark-outline {
       background: rgba(255, 255, 255, 0.12);
-      border-color: rgba(255, 255, 255, 0.24);
+      border-color: rgba(255, 255, 255, 0.25);
       color: #fff;
-      padding: 6px 12px;
-      font-size: 0.84rem;
-      border-radius: 9px;
+      padding: 5px 11px;
+      font-size: 0.8rem;
+      border-radius: 8px;
     }
 
     .btn-sm {
       padding: 7px 12px;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       border-radius: 9px;
     }
 
     .btn-lg {
-      padding: 15px 32px;
+      padding: 15px 34px;
       font-size: calc(1.08rem * var(--scale-other));
       border-radius: 14px;
     }
 
-    select, input[type="text"], textarea {
-      font-family: inherit;
-      font-size: 0.96rem;
-      color: var(--text);
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 13px;
-      width: 100%;
-      transition: border-color 0.15s ease;
-    }
-
-    select:focus, input[type="text"]:focus, textarea:focus {
-      outline: none;
-      border-color: var(--primary);
-    }
-
-    textarea {
-      resize: vertical;
-      min-height: 70px;
-    }
-
-    label.field-label {
-      display: block;
-      font-size: 0.83rem;
-      font-weight: 700;
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
       color: var(--text-muted);
-      margin-bottom: 6px;
+      display: inline-grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+      flex-shrink: 0;
     }
 
+    .icon-btn:hover {
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+
+    .icon-btn.danger:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    /* Deck Selector */
     .deck-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
+      gap: 8px;
       margin-bottom: 14px;
     }
 
-    .deck-select-group {
+    .deck-select {
       flex: 1;
-      min-width: 210px;
-    }
-
-    /* ==================== Edit / Quiz Settings ==================== */
-    .section-heading {
-      font-size: 1rem;
-      font-weight: 800;
-      margin: 0 0 14px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--text);
-    }
-
-    .settings-two-col {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 16px;
-      margin-top: 16px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
-    }
-
-    @media (min-width: 700px) {
-      .settings-two-col {
-        grid-template-columns: 1fr 1fr;
-      }
-    }
-
-    .switch-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 13px;
-      border-radius: 12px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      margin-bottom: 8px;
-      font-weight: 700;
+      font-family: inherit;
       font-size: 0.92rem;
-      cursor: pointer;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
     }
 
-    .switch-row input[type="checkbox"] {
-      width: 20px;
-      height: 20px;
-      accent-color: var(--primary);
-      cursor: pointer;
+    /* ==================== Google Forms Style Editor ==================== */
+    .gf-title-card {
+      background: var(--surface);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      border-top: 10px solid var(--primary);
+      box-shadow: var(--shadow);
+      padding: 22px 24px;
+      margin-bottom: 16px;
     }
 
-    /* Color Swatches */
-    .color-palette {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      flex-wrap: wrap;
+    .gf-line-input {
+      width: 100%;
+      border: none;
+      border-bottom: 1.5px solid transparent;
+      background: transparent;
+      font-family: inherit;
+      color: var(--text);
+      padding: 6px 2px;
+      transition: border-color 0.18s ease, background 0.18s ease;
+      resize: none;
+      overflow: hidden;
+      display: block;
     }
 
-    .color-swatch {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 3px solid transparent;
-      cursor: pointer;
-      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    .gf-line-input:hover {
+      border-bottom-color: var(--border);
+    }
+
+    .gf-line-input:focus {
+      outline: none;
+      border-bottom: 2px solid var(--primary);
+    }
+
+    .gf-quiz-title-input {
+      font-size: 1.6rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      border-bottom-color: var(--border);
+    }
+
+    .gf-quiz-desc-input {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      min-height: 34px;
+    }
+
+    .gf-q-card {
+      background: var(--surface);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      border-left: 5px solid transparent;
+      box-shadow: var(--shadow);
+      padding: 4px 22px 14px;
+      margin-bottom: 14px;
+      transition: border-left-color 0.15s ease, box-shadow 0.15s ease;
       position: relative;
     }
 
-    .color-swatch.active {
-      transform: scale(1.12);
-      border-color: #fff;
-      box-shadow: 0 0 0 2.5px var(--text);
+    .gf-q-card:focus-within {
+      border-left-color: var(--primary);
+      box-shadow: 0 8px 26px rgba(15, 23, 42, 0.09);
     }
 
-    .color-custom-wrap {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px 4px 6px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface-soft);
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
+    .gf-q-card.dragging {
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.2);
+      border-left-color: var(--primary);
+      opacity: 0.96;
     }
 
-    .color-custom-wrap input[type="color"] {
-      width: 24px;
-      height: 24px;
-      border: none;
-      padding: 0;
-      background: transparent;
-      cursor: pointer;
-    }
-
-    /* Font Size Controls */
-    .font-control-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .font-control-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 12px;
-      border-radius: 12px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-    }
-
-    .font-control-label {
-      font-size: 0.88rem;
-      font-weight: 700;
-    }
-
-    .stepper {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .stepper-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      font-weight: 800;
-      font-size: 1rem;
-      cursor: pointer;
-      color: var(--text);
-      display: grid;
-      place-items: center;
-    }
-
-    .stepper-btn:active {
+    .gf-drop-placeholder {
+      border: 2px dashed var(--primary);
       background: var(--primary-soft);
-    }
-
-    .stepper-val {
-      min-width: 48px;
-      text-align: center;
-      font-size: 0.86rem;
-      font-weight: 800;
-      color: var(--primary);
-    }
-
-    /* Question Editor Cards */
-    .question-card {
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius);
-      background: var(--surface);
-      padding: 18px;
-      margin-bottom: 16px;
-      box-shadow: var(--shadow);
-      scroll-margin-top: 84px;
-    }
-
-    .question-card.highlight-flash {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 4px var(--primary-soft);
-    }
-
-    .q-card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      border-radius: 14px;
       margin-bottom: 14px;
-      flex-wrap: wrap;
     }
 
-    .q-badge {
+    /* 6-dot Google Forms drag handle */
+    .gf-drag-handle {
+      width: 100%;
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      color: #cbd5e1;
+    }
+
+    .gf-drag-handle:hover,
+    .gf-drag-handle:active {
+      color: #64748b;
+    }
+
+    .gf-q-top-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .gf-q-num {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 6px 10px;
+      border-radius: 8px;
+      flex-shrink: 0;
+      margin-top: 4px;
+    }
+
+    .gf-q-text-input {
+      flex: 1;
+      font-size: 1.06rem;
+      font-weight: 700;
+      background: var(--surface-soft);
+      border-radius: 8px 8px 0 0;
+      padding: 10px 12px;
+      border-bottom: 1.5px solid #cbd5e1;
+      min-height: 44px;
+    }
+
+    .gf-media-attach-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      display: inline-grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-top: 1px;
+      transition: all 0.15s ease;
+    }
+
+    .gf-media-attach-btn:hover {
       background: var(--primary-soft);
       color: var(--primary);
-      font-weight: 800;
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 0.88rem;
+      border-color: var(--primary-border);
     }
 
-    .q-actions {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .media-box {
-      margin: 12px 0;
-      padding: 12px;
-      border: 1.5px dashed #cbd5e1;
-      border-radius: 12px;
-      background: var(--surface-soft);
-    }
-
-    .media-box-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .media-preview {
-      margin-top: 10px;
-      display: flex;
+    .gf-attached-media {
+      position: relative;
+      display: inline-flex;
       flex-direction: column;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .media-preview img {
-      max-width: 100%;
-      max-height: 240px;
-      border-radius: 10px;
-      object-fit: contain;
+      align-items: flex-start;
+      margin: 6px 0 12px 44px;
+      max-width: min(320px, calc(100% - 44px));
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
       background: #0f172a;
     }
 
-    .media-preview video {
+    .gf-attached-media.audio-only {
+      background: var(--surface-soft);
+      padding: 10px 38px 10px 12px;
+      max-width: calc(100% - 44px);
+      width: 340px;
+    }
+
+    .gf-attached-media img,
+    .gf-attached-media video {
+      max-width: 100%;
+      max-height: 180px;
+      display: block;
+      object-fit: contain;
+      margin: 0 auto;
+    }
+
+    .gf-attached-media audio {
       width: 100%;
-      max-height: 260px;
-      border-radius: 10px;
-      background: #000;
+      height: 36px;
     }
 
-    .media-preview audio {
-      width: 100%;
-      max-width: 460px;
-    }
-
-    .media-meta {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
-
-    .choice-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin: 10px 0;
-    }
-
-    .choice-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .correct-toggle {
-      flex-shrink: 0;
-      width: 44px;
-      height: 42px;
-      border-radius: 11px;
-      border: 2px solid var(--border);
-      background: var(--surface);
-      color: var(--text-muted);
+    .gf-media-remove-fab {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(15, 23, 42, 0.78);
+      color: #fff;
+      font-size: 0.85rem;
       font-weight: 800;
-      font-size: 0.86rem;
       cursor: pointer;
       display: grid;
       place-items: center;
     }
 
-    .correct-toggle.is-correct {
+    /* Choices in Google Forms style */
+    .gf-choices-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 8px 0 10px;
+    }
+
+    .gf-choice-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 2px 0;
+    }
+
+    .gf-radio {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #94a3b8;
+      background: var(--surface);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      padding: 0;
+      color: transparent;
+      transition: all 0.14s ease;
+    }
+
+    .gf-radio.is-correct {
       background: var(--success);
       border-color: var(--success);
       color: #fff;
     }
 
-    /* ==================== Play & Preview Screen ==================== */
+    .gf-choice-input {
+      flex: 1;
+      font-size: 0.96rem;
+      padding: 7px 4px;
+      border-bottom: 1px solid transparent;
+    }
+
+    .gf-choice-input:hover {
+      border-bottom-color: var(--border);
+    }
+
+    .gf-correct-tag {
+      font-size: 0.73rem;
+      font-weight: 800;
+      color: var(--success);
+      background: var(--success-soft);
+      padding: 3px 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .gf-add-choice-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 2px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .gf-add-choice-row:hover {
+      color: var(--primary);
+    }
+
+    .gf-dummy-circle {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px dashed #cbd5e1;
+      display: inline-block;
+    }
+
+    /* Expandable Answer Feedback Panel inside Question Card */
+    .gf-feedback-panel {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      display: grid;
+      gap: 10px;
+    }
+
+    .gf-feedback-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .gf-feedback-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .gf-small-input {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.9rem;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .gf-small-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    /* Question Card Footer */
+    .gf-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #f1f5f9;
+      flex-wrap: wrap;
+    }
+
+    .gf-feedback-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: none;
+      background: transparent;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.86rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .gf-feedback-toggle:hover {
+      background: var(--primary-soft);
+    }
+
+    .gf-footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .gf-add-q-btn {
+      width: 100%;
+      padding: 14px;
+      border-radius: 14px;
+      border: 2px dashed var(--primary-border);
+      background: var(--surface);
+      color: var(--primary);
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s ease;
+    }
+
+    .gf-add-q-btn:hover {
+      background: var(--primary-soft);
+    }
+
+    /* ==================== Play & Preview Mode ==================== */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: clamp(18px, 2.8vw, 30px);
+      position: relative;
+    }
+
     .play-card {
-      margin-bottom: 0;
-      border-top: 5px solid var(--primary);
+      border-top: 6px solid var(--primary);
     }
 
     .play-start-card {
@@ -744,25 +844,72 @@
       white-space: pre-wrap;
     }
 
+    /* Pinch-Resizable Media Container */
     .play-media-wrap {
       margin: 0 0 18px;
       display: flex;
       justify-content: center;
-    }
-
-    .play-media-wrap img {
-      max-width: 100%;
-      max-height: var(--media-max-h);
-      border-radius: 14px;
-      object-fit: contain;
-      background: #0f172a;
-    }
-
-    .play-media-wrap video {
       width: 100%;
-      max-height: var(--media-max-h);
+    }
+
+    .resizable-media-box {
+      position: relative;
+      max-width: 100%;
+      min-width: 120px;
       border-radius: 14px;
-      background: #000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .resizable-media-box img,
+    .resizable-media-box video {
+      width: 100%;
+      height: auto;
+      border-radius: 14px;
+      display: block;
+      background: #0f172a;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    body[data-mode="preview"] .resizable-media-box {
+      outline: 2px dashed rgba(37, 99, 235, 0.45);
+      outline-offset: 3px;
+      touch-action: pan-y;
+    }
+
+    .resize-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(15, 23, 42, 0.8);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .resize-corner-handle {
+      position: absolute;
+      right: -6px;
+      bottom: -6px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      border: 2.5px solid #fff;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+      display: grid;
+      place-items: center;
+      font-size: 0.85rem;
+      font-weight: 900;
+      cursor: nwse-resize;
+      touch-action: none;
+      user-select: none;
     }
 
     .play-media-wrap audio {
@@ -770,6 +917,33 @@
       max-width: 520px;
     }
 
+    /* Direct Inline Editable Styling in Preview */
+    [contenteditable="true"] {
+      -webkit-user-select: text;
+      user-select: text;
+      cursor: text;
+      border-radius: 8px;
+      transition: outline 0.12s ease, background 0.12s ease;
+    }
+
+    [contenteditable="true"]:hover {
+      outline: 1.5px dashed var(--primary-border);
+      outline-offset: 4px;
+    }
+
+    [contenteditable="true"]:focus {
+      outline: 2px solid var(--primary);
+      outline-offset: 4px;
+      background: rgba(37, 99, 235, 0.04);
+    }
+
+    [contenteditable="true"]:empty::before {
+      content: attr(data-placeholder);
+      color: #94a3b8;
+      font-weight: 600;
+    }
+
+    /* Choices in Play & Preview */
     .play-choices {
       display: grid;
       grid-template-columns: 1fr;
@@ -782,7 +956,7 @@
 
     .play-choice-btn {
       text-align: left;
-      padding: 16px 18px;
+      padding: 15px 18px;
       border-radius: 14px;
       border: 2px solid var(--border);
       background: var(--surface);
@@ -796,14 +970,15 @@
       gap: 12px;
       transition: all 0.14s ease;
       font-family: inherit;
+      width: 100%;
     }
 
-    .play-choice-btn:hover:not(:disabled) {
+    .play-choice-btn:hover:not(.is-disabled) {
       border-color: var(--primary);
       background: var(--primary-soft);
     }
 
-    .play-choice-btn:disabled {
+    .play-choice-btn.is-disabled {
       cursor: default;
     }
 
@@ -821,14 +996,14 @@
 
     .choice-index {
       flex-shrink: 0;
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
       border-radius: 9px;
       background: var(--primary-soft);
       color: var(--primary);
       display: grid;
       place-items: center;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       font-weight: 800;
     }
 
@@ -842,35 +1017,28 @@
       color: #fff;
     }
 
-    .feedback-box {
-      margin-top: 18px;
-      padding: 18px;
-      border-radius: 14px;
-      border: 1.5px solid var(--border);
-      background: var(--surface-soft);
+    .choice-text-span {
+      flex: 1;
+      min-width: 40px;
+      word-break: break-word;
     }
 
-    .feedback-box.correct {
-      border-color: #86efac;
-      background: var(--success-soft);
-    }
-
-    .feedback-box.wrong {
-      border-color: #fca5a5;
-      background: var(--danger-soft);
-    }
-
-    .feedback-title {
-      font-size: calc(1.18rem * var(--scale-other));
+    .preview-test-pill {
+      flex-shrink: 0;
+      font-size: 0.74rem;
       font-weight: 800;
-      margin: 0 0 8px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      cursor: pointer;
     }
 
-    .feedback-exp {
-      font-size: calc(1rem * var(--scale-other));
-      margin: 0 0 12px;
-      line-height: 1.6;
-      white-space: pre-wrap;
+    .preview-test-pill:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
     }
 
     .result-score {
@@ -890,36 +1058,12 @@
       font-size: calc(0.95rem * var(--scale-other));
     }
 
-    /* Preview floating quick-edit chip */
-    .preview-quick-chip {
-      position: absolute;
-      top: 14px;
-      right: 14px;
-      z-index: 10;
-      background: rgba(15, 23, 42, 0.85);
-      color: #fff;
-      border: none;
-      border-radius: 999px;
-      padding: 6px 13px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
-    }
-
-    .preview-quick-chip:active {
-      transform: scale(0.96);
-    }
-
-    /* ==================== Modals (PIN / App Settings / Quick Edit) ==================== */
+    /* ==================== Modals & Post-Answer Feedback Popup ==================== */
     .modal-overlay {
       position: fixed;
       inset: 0;
       z-index: 500;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(15, 23, 42, 0.56);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
       display: grid;
@@ -928,15 +1072,92 @@
       overflow-y: auto;
     }
 
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.93); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .feedback-popup-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: calc(var(--app-height) - 32px);
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 24px;
+      padding: 26px 24px 22px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.3);
+      text-align: center;
+      border-top: 8px solid var(--success);
+      animation: popIn 0.18s ease-out;
+    }
+
+    .feedback-popup-card.wrong {
+      border-top-color: var(--danger);
+    }
+
+    .popup-preview-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: #0f172a;
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      font-size: 0.78rem;
+    }
+
+    .feedback-popup-title {
+      font-size: calc(1.7rem * var(--scale-other));
+      font-weight: 900;
+      margin: 0 0 12px;
+      color: var(--success);
+      line-height: 1.35;
+    }
+
+    .feedback-popup-card.wrong .feedback-popup-title {
+      color: var(--danger);
+    }
+
+    .feedback-wrong-msg {
+      font-size: calc(1.05rem * var(--scale-other));
+      font-weight: 700;
+      color: #991b1b;
+      background: var(--danger-soft);
+      border: 1px solid #fecaca;
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin: 0 0 14px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+
+    .feedback-popup-exp {
+      font-size: calc(1rem * var(--scale-other));
+      color: var(--text);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 14px 16px;
+      border-radius: 12px;
+      margin: 0 0 16px;
+      line-height: 1.6;
+      text-align: left;
+      white-space: pre-wrap;
+    }
+
+    /* Customize & App Settings Modals */
     .modal-card {
       width: 100%;
-      max-width: 540px;
+      max-width: 560px;
       max-height: calc(var(--app-height) - 32px);
       overflow-y: auto;
       background: var(--surface);
       border-radius: 22px;
       padding: 22px;
       box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+      animation: popIn 0.16s ease-out;
     }
 
     .modal-header {
@@ -950,12 +1171,126 @@
     }
 
     .modal-title {
-      font-size: 1.12rem;
+      font-size: 1.1rem;
       font-weight: 800;
       margin: 0;
       display: flex;
       align-items: center;
       gap: 8px;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .color-palette {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    .color-swatch {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .color-swatch.active {
+      transform: scale(1.13);
+      border-color: #fff;
+      box-shadow: 0 0 0 2.5px var(--text);
+    }
+
+    .color-custom-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px 4px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .color-custom-wrap input[type="color"] {
+      width: 24px;
+      height: 24px;
+      border: none;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .font-control-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .font-control-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 11px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stepper-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .stepper-val {
+      min-width: 52px;
+      text-align: center;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 13px;
+      border-radius: 11px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .switch-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
     }
 
     /* PIN Modal */
@@ -981,7 +1316,6 @@
       height: 16px;
       border-radius: 50%;
       border: 2px solid #94a3b8;
-      background: transparent;
       transition: all 0.12s ease;
     }
 
@@ -1095,7 +1429,6 @@
   <header class="app-header">
     <div class="header-inner">
       <div class="brand">
-        <!-- 左上の指定アイコン（公開画面で3秒長押し → 4桁暗証番号ポップアップ） -->
         <button id="secretIconBtn" class="secret-icon-btn" aria-label="アイコン">
           <svg class="hold-ring" id="holdRing" viewBox="0 0 40 40">
             <circle id="holdRingCircle" cx="20" cy="20" r="18"></circle>
@@ -1110,52 +1443,72 @@
 
       <!-- 設定・プレビュー時のみ表示される上部操作バー -->
       <div class="header-actions hidden" id="adminHeaderActions">
+        <button type="button" id="openDesignModalBtn" class="btn btn-soft btn-sm">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle>
+            <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle>
+            <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"></circle>
+            <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"></circle>
+            <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path>
+          </svg>
+          <span>デザイン・設定</span>
+        </button>
+
         <!-- 歯車アイコンと「アプリ設定」のみ表示 -->
         <button type="button" id="openAppSettingsBtn" class="btn btn-soft btn-sm">
-          <svg class="gear-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="3"></circle>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
           </svg>
           <span>アプリ設定</span>
         </button>
+
         <button type="button" id="togglePreviewBtn" class="btn btn-accent-soft btn-sm">プレビュー</button>
         <button type="button" id="exitToPublicBtn" class="btn btn-primary btn-sm">公開画面へ</button>
       </div>
     </div>
   </header>
 
-  <!-- ==================== プレビュー専用コントロールバー ==================== -->
+  <!-- ==================== プレビュー専用バー ==================== -->
   <div id="previewBar" class="preview-bar hidden">
     <div class="preview-bar-inner">
       <div class="preview-nav-group">
-        <span class="preview-badge">👁️ プレビュー中</span>
-        <select id="previewScreenSelect" class="preview-select" aria-label="プレビュー画面切替"></select>
+        <span class="preview-badge">👁️ プレビュー編集</span>
+        <select id="previewScreenSelect" class="preview-select" aria-label="画面切替"></select>
+        <button type="button" id="previewPopupTestBtn" class="btn btn-dark-outline hidden">💬 正誤ポップアップを編集</button>
       </div>
-      <div class="preview-nav-group">
-        <button type="button" id="quickEditFromPreviewBtn" class="btn btn-dark-bar">✏️ この画面を編集</button>
-        <button type="button" id="jumpToListEditBtn" class="btn btn-dark-outline">設定・一覧へ戻る</button>
-      </div>
+      <span class="preview-hint">文字タップで直接編集 ／ 画像は2本指で広げてサイズ変更</span>
     </div>
   </div>
 
-  <!-- ==================== メインコンテンツ ==================== -->
+  <!-- ==================== メインエリア ==================== -->
   <main class="container">
     <div class="deck-bar" id="deckBar">
-      <div class="deck-select-group">
-        <select id="deckSelect" aria-label="クイズ集を選択"></select>
-      </div>
-      <div id="deckEditButtons" class="hidden" style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button type="button" class="btn btn-soft btn-sm" id="newDeckBtn">＋ 新しいクイズ</button>
+      <select id="deckSelect" class="deck-select" aria-label="クイズ集を選択"></select>
+      <div id="deckEditButtons" class="hidden" style="display:flex; gap:6px;">
+        <button type="button" class="btn btn-soft btn-sm" id="newDeckBtn">＋ 新規クイズ</button>
         <button type="button" class="btn btn-danger btn-sm" id="deleteDeckBtn">削除</button>
       </div>
     </div>
 
-    <!-- 公開画面 & プレビュー表示領域 -->
     <section id="playView"></section>
-
-    <!-- 設定・問題編集画面 -->
     <section id="editView" class="hidden"></section>
   </main>
+
+  <!-- ==================== 正誤判定ポップアップ ==================== -->
+  <div id="feedbackPopupOverlay" class="modal-overlay hidden">
+    <div class="feedback-popup-card" id="feedbackPopupCard"></div>
+  </div>
+
+  <!-- ==================== デザイン・クイズ設定モーダル ==================== -->
+  <div id="designModalOverlay" class="modal-overlay hidden">
+    <div class="modal-card" id="designModalBody"></div>
+  </div>
+
+  <!-- ==================== アプリ設定モーダル ==================== -->
+  <div id="appSettingsOverlay" class="modal-overlay hidden">
+    <div class="modal-card" id="appSettingsBody"></div>
+  </div>
 
   <!-- ==================== 4桁暗証番号ポップアップ ==================== -->
   <div id="pinModalOverlay" class="modal-overlay hidden">
@@ -1186,22 +1539,12 @@
     </div>
   </div>
 
-  <!-- ==================== アプリ設定モーダル（上部バー「⚙️ アプリ設定」から起動） ==================== -->
-  <div id="appSettingsOverlay" class="modal-overlay hidden">
-    <div class="modal-card" id="appSettingsBody"></div>
-  </div>
-
-  <!-- ==================== プレビュー中ダイレクト編集モーダル ==================== -->
-  <div id="quickEditOverlay" class="modal-overlay hidden">
-    <div class="modal-card" id="quickEditBody"></div>
-  </div>
-
   <div id="toast" class="toast"></div>
   <input type="file" id="importFileInput" accept=".json,application/json" class="hidden" />
 
   <script>
     // =========================================================
-    // 1. デバイス画面サイズの自動検知・レイアウト最適化
+    // 1. デバイス画面サイズの自動検知・最適化
     // =========================================================
     let viewportInfo = { width: window.innerWidth, height: window.innerHeight };
 
@@ -1212,33 +1555,23 @@
       viewportInfo = { width: w, height: h };
 
       const shortSide = Math.min(w, h);
-      const isLandscape = w > h;
-
-      // 画面サイズに応じた基準UIスケールを自動計算
       let uiScale = 1;
       if (shortSide < 390) uiScale = 0.9;
       else if (shortSide < 600) uiScale = 0.95;
-      else if (shortSide >= 900) uiScale = 1.08;
-      else if (shortSide >= 760) uiScale = 1.03;
+      else if (shortSide >= 900) uiScale = 1.06;
+      else if (shortSide >= 760) uiScale = 1.02;
 
-      // コンテナ最大幅と余白をデバイス幅に合わせて調整
-      let containerMax = '940px';
-      if (w >= 1200) containerMax = '1080px';
-      else if (w >= 960) containerMax = '960px';
-      else containerMax = Math.max(320, w - 24) + 'px';
+      let containerMax = '960px';
+      if (w >= 1200) containerMax = '1060px';
+      else if (w < 960) containerMax = Math.max(320, w - 24) + 'px';
 
       const pagePad = shortSide < 500 ? '12px' : shortSide >= 768 ? '20px' : '16px';
-
-      // 横向きiPad等でも画像・動画＋選択肢が1画面に収まりやすいようメディア高さを自動算出
-      const mediaRatio = isLandscape ? 0.34 : 0.38;
-      const mediaMaxH = Math.max(170, Math.min(440, Math.round(h * mediaRatio))) + 'px';
 
       const rootStyle = document.documentElement.style;
       rootStyle.setProperty('--app-height', h + 'px');
       rootStyle.setProperty('--ui-scale', String(uiScale));
       rootStyle.setProperty('--container-max', containerMax);
       rootStyle.setProperty('--page-pad', pagePad);
-      rootStyle.setProperty('--media-max-h', mediaMaxH);
 
       updateChoiceColumnRule();
     }
@@ -1246,8 +1579,7 @@
     function updateChoiceColumnRule() {
       const deck = getCurrentDeck();
       const choiceScale = deck?.fontScale?.choice || 100;
-      // 画面幅が十分広く、選択肢文字サイズが特大すぎない場合は2列グリッドを有効化
-      const cols = viewportInfo.width >= 680 && choiceScale <= 130 ? '2' : '1';
+      const cols = viewportInfo.width >= 680 && choiceScale <= 135 ? '2' : '1';
       document.body.dataset.choiceCols = cols;
     }
 
@@ -1258,7 +1590,7 @@
     }
 
     // =========================================================
-    // 2. テーマカラー・文字サイズ適用エンジン
+    // 2. テーマカラー・文字サイズ（80%〜200%）適用
     // =========================================================
     const THEME_PRESETS = [
       { name: 'ブルー', hex: '#2563eb' },
@@ -1271,6 +1603,11 @@
       { name: 'スレート', hex: '#334155' }
     ];
 
+    function clampScale(val, min = 80, max = 200) {
+      const n = Number(val) || 100;
+      return Math.max(min, Math.min(max, n));
+    }
+
     function hexToRgb(hex) {
       const clean = String(hex || '').replace('#', '');
       if (!/^[0-9a-fA-F]{6}$/.test(clean)) return { r: 37, g: 99, b: 235 };
@@ -1282,16 +1619,15 @@
     }
 
     function rgbToHex(r, g, b) {
-      const clamp = (n) => Math.max(0, Math.min(255, Math.round(n)));
-      return '#' + [r, g, b].map((v) => clamp(v).toString(16).padStart(2, '0')).join('');
+      const c = (n) => Math.max(0, Math.min(255, Math.round(n)));
+      return '#' + [r, g, b].map((v) => c(v).toString(16).padStart(2, '0')).join('');
     }
 
     function applyDeckVisualSettings(deck) {
       const hex = /^#[0-9a-fA-F]{6}$/.test(deck?.themeColor) ? deck.themeColor : '#2563eb';
       const { r, g, b } = hexToRgb(hex);
       const hoverHex = rgbToHex(r * 0.84, g * 0.84, b * 0.84);
-      // 白ベースにテーマカラーをほんのり6%ブレンドした背景色
-      const bgHex = rgbToHex(244 * 0.94 + r * 0.06, 246 * 0.94 + g * 0.06, 250 * 0.94 + b * 0.06);
+      const bgHex = rgbToHex(243 * 0.93 + r * 0.07, 245 * 0.93 + g * 0.07, 250 * 0.93 + b * 0.07);
 
       const rootStyle = document.documentElement.style;
       rootStyle.setProperty('--primary', hex);
@@ -1304,9 +1640,9 @@
       if (metaTheme) metaTheme.setAttribute('content', hex);
 
       const fs = deck?.fontScale || { question: 100, choice: 100, other: 100 };
-      rootStyle.setProperty('--scale-question', String((fs.question || 100) / 100));
-      rootStyle.setProperty('--scale-choice', String((fs.choice || 100) / 100));
-      rootStyle.setProperty('--scale-other', String((fs.other || 100) / 100));
+      rootStyle.setProperty('--scale-question', String(clampScale(fs.question) / 100));
+      rootStyle.setProperty('--scale-choice', String(clampScale(fs.choice) / 100));
+      rootStyle.setProperty('--scale-other', String(clampScale(fs.other) / 100));
 
       updateChoiceColumnRule();
     }
@@ -1418,9 +1754,7 @@
       const allDecks = await dbGetAll('decks');
       for (const d of allDecks) {
         for (const q of d.questions) {
-          if (q.mediaId === mediaId || q.explanationMediaId === mediaId) {
-            return;
-          }
+          if (q.mediaId === mediaId || q.explanationMediaId === mediaId) return;
         }
       }
       await dbDelete('media', mediaId);
@@ -1429,10 +1763,7 @@
     // =========================================================
     // 4. アプリ設定（左上アイコン写真・4桁暗証番号）
     // =========================================================
-    let appSettings = {
-      pin: '0000',
-      iconBlob: null
-    };
+    let appSettings = { pin: '0000', iconBlob: null };
 
     async function loadSettings() {
       const saved = await dbGet('settings', 'config');
@@ -1452,21 +1783,15 @@
       refreshHeaderIcon();
     }
 
-    function getHeaderIconSrc() {
+    function refreshHeaderIcon() {
       if (headerIconObjectUrl) {
         URL.revokeObjectURL(headerIconObjectUrl);
         headerIconObjectUrl = null;
       }
-      if (appSettings.iconBlob) {
-        headerIconObjectUrl = URL.createObjectURL(appSettings.iconBlob);
-        return headerIconObjectUrl;
-      }
-      return './apple-touch-icon.png';
-    }
-
-    function refreshHeaderIcon() {
+      const src = appSettings.iconBlob
+        ? (headerIconObjectUrl = URL.createObjectURL(appSettings.iconBlob))
+        : './apple-touch-icon.png';
       const box = document.getElementById('headerIconBox');
-      const src = getHeaderIconSrc();
       box.innerHTML = '';
       const img = document.createElement('img');
       img.src = src;
@@ -1502,7 +1827,6 @@
     }
 
     secretIconBtn.addEventListener('contextmenu', (e) => e.preventDefault());
-
     secretIconBtn.addEventListener('pointerdown', (e) => {
       if (currentMode !== 'play') return;
       e.preventDefault();
@@ -1524,7 +1848,6 @@
       };
       holdRafId = requestAnimationFrame(tick);
     });
-
     secretIconBtn.addEventListener('pointerup', cancelSecretHold);
     secretIconBtn.addEventListener('pointerleave', cancelSecretHold);
     secretIconBtn.addEventListener('pointercancel', cancelSecretHold);
@@ -1559,7 +1882,7 @@
         if (pinBuffer === appSettings.pin) {
           closePinModal();
           currentMode = 'edit';
-          showToast('設定・編集画面を開きました');
+          showToast('編集モードを開きました');
           render();
         } else {
           pinLockedOut = true;
@@ -1616,11 +1939,12 @@
     });
 
     // =========================================================
-    // 6. アプリの状態管理 ＆ ユーティリティ
+    // 6. データ構造・状態管理・共通ヘルパー
     // =========================================================
     let decks = [];
     let currentDeckId = null;
-    let currentMode = 'play'; // 'play' (公開) | 'edit' (設定・一覧編集) | 'preview' (プレビュー)
+    let currentMode = 'play'; // 'play' | 'edit' | 'preview'
+    const openFeedbackPanels = new Set(); // 編集画面で開いている解説パネルのQuestion ID
 
     let playState = {
       screen: 'start', // 'start' | 'question' | 'result'
@@ -1662,7 +1986,7 @@
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
     }
 
     let audioCtx = null;
@@ -1708,6 +2032,23 @@
       });
     }
 
+    function normalizeQuestion(q) {
+      return {
+        id: q.id || uid('q'),
+        text: q.text ?? '',
+        mediaId: q.mediaId || null,
+        mediaScale: Math.max(20, Math.min(100, Number(q.mediaScale) || 80)),
+        choices: Array.isArray(q.choices) && q.choices.length >= 2 ? q.choices : ['', ''],
+        correctIndex: Number.isInteger(q.correctIndex) ? q.correctIndex : 0,
+        correctTitle: q.correctTitle !== undefined ? q.correctTitle : null,
+        wrongTitle: q.wrongTitle !== undefined ? q.wrongTitle : null,
+        wrongMessage: q.wrongMessage !== undefined ? q.wrongMessage : null,
+        explanation: q.explanation ?? '',
+        explanationMediaId: q.explanationMediaId || null,
+        explanationMediaScale: Math.max(20, Math.min(100, Number(q.explanationMediaScale) || 80))
+      };
+    }
+
     function normalizeDeck(d) {
       return {
         id: d.id || uid('deck'),
@@ -1716,23 +2057,16 @@
         themeColor: /^#[0-9a-fA-F]{6}$/.test(d.themeColor) ? d.themeColor : '#2563eb',
         shuffle: Boolean(d.shuffle),
         sound: d.sound !== false,
+        correctTitle: d.correctTitle ?? '⭕ 正解！',
+        wrongTitle: d.wrongTitle ?? '❌ ざんねん！',
+        wrongMessage: d.wrongMessage ?? '',
         fontScale: {
-          question: Number(d.fontScale?.question) || 100,
-          choice: Number(d.fontScale?.choice) || 100,
-          other: Number(d.fontScale?.other) || 100
+          question: clampScale(d.fontScale?.question),
+          choice: clampScale(d.fontScale?.choice),
+          other: clampScale(d.fontScale?.other)
         },
         updatedAt: d.updatedAt || Date.now(),
-        questions: Array.isArray(d.questions)
-          ? d.questions.map((q) => ({
-              id: q.id || uid('q'),
-              text: q.text ?? '',
-              mediaId: q.mediaId || null,
-              choices: Array.isArray(q.choices) && q.choices.length >= 2 ? q.choices : ['', ''],
-              correctIndex: Number.isInteger(q.correctIndex) ? q.correctIndex : 0,
-              explanation: q.explanation ?? '',
-              explanationMediaId: q.explanationMediaId || null
-            }))
-          : []
+        questions: Array.isArray(d.questions) ? d.questions.map(normalizeQuestion) : []
       };
     }
 
@@ -1740,38 +2074,165 @@
       return decks.find((d) => d.id === currentDeckId) || decks[0] || null;
     }
 
+    function getEffectiveFeedback(deck, q) {
+      const cTitle = q.correctTitle !== null && q.correctTitle !== '' ? q.correctTitle : (deck.correctTitle || '⭕ 正解！');
+      const wTitle = q.wrongTitle !== null && q.wrongTitle !== '' ? q.wrongTitle : (deck.wrongTitle || '❌ ざんねん！');
+      const wMsg = q.wrongMessage !== null ? q.wrongMessage : (deck.wrongMessage || '');
+      return { correctTitle: cTitle, wrongTitle: wTitle, wrongMessage: wMsg };
+    }
+
     function createSampleDeck() {
       return normalizeDeck({
         id: uid('deck'),
         title: 'サンプルクイズ',
-        description: '左上のアイコンを3秒長押しして暗証番号（初期値 0000）を入力すると、設定・編集画面に入れます。',
+        description: '左上のアイコンを3秒長押し（初期暗証番号 0000）すると編集できます。',
         themeColor: '#2563eb',
-        shuffle: false,
-        sound: true,
-        fontScale: { question: 100, choice: 100, other: 100 },
+        wrongMessage: 'おしい！もう一度ヒントを思い出してみよう。',
         questions: [
           {
             id: uid('q'),
-            text: '設定画面でクイズごとにカスタマイズできる項目はどれでしょう？',
+            text: 'プレビュー画面で画像や文字を編集する方法はどれでしょう？',
             choices: [
-              'イメージカラー・文字サイズ・シャッフル・効果音',
-              'タイトルのみ'
+              '文字はタップで直接編集、画像は2本指で広げてサイズ変更',
+              '毎回別の設定ファイルを手書きする'
             ],
             correctIndex: 0,
-            explanation: '各クイズごとにイメージカラーや問題文・選択肢の文字サイズを個別に保存でき、プレビュー画面からその場で編集することもできます。'
+            explanation: '回答後のこのポップアップの文字も、プレビュー画面ならタップしてそのまま書き換えられます。'
           }
         ]
       });
     }
 
-    async function saveCurrentDeck(silent = false) {
+    let saveDebounceTimer = null;
+    async function saveCurrentDeck(silent = true) {
       const deck = getCurrentDeck();
       if (!deck) return;
       deck.updatedAt = Date.now();
       await dbPut('decks', deck);
       applyDeckVisualSettings(deck);
-      renderDeckSelector();
       if (!silent) showToast('保存しました');
+    }
+
+    function saveCurrentDeckDebounced() {
+      clearTimeout(saveDebounceTimer);
+      saveDebounceTimer = setTimeout(() => {
+        saveCurrentDeck(true);
+        updateDeckOptionLabel();
+      }, 180);
+    }
+
+    function updateDeckOptionLabel() {
+      const deck = getCurrentDeck();
+      if (!deck) return;
+      const opt = document.querySelector(`#deckSelect option[value="${deck.id}"]`);
+      if (opt) opt.textContent = `${deck.title || '無題のクイズ'} (${deck.questions.length}問)`;
+    }
+
+    function autoGrowTextarea(el) {
+      if (!el) return;
+      el.style.height = 'auto';
+      el.style.height = Math.max(el.scrollHeight, 34) + 'px';
+    }
+
+    // プレビューでのインライン編集バインディング（日本語IME変換を邪魔しない）
+    function bindInlineEditable(el, { multiline = true, onChange }) {
+      if (!el) return;
+      el.setAttribute('contenteditable', 'true');
+      el.setAttribute('spellcheck', 'false');
+
+      el.addEventListener('paste', (e) => {
+        e.preventDefault();
+        const text = (e.clipboardData || window.clipboardData).getData('text/plain');
+        document.execCommand('insertText', false, multiline ? text : text.replace(/\r?\n/g, ' '));
+      });
+
+      el.addEventListener('keydown', (e) => {
+        if (!multiline && e.key === 'Enter') {
+          e.preventDefault();
+          el.blur();
+        }
+      });
+
+      el.addEventListener('input', () => {
+        const raw = el.innerText.replace(/\r\n/g, '\n');
+        const cleaned = raw === '\n' ? '' : (multiline ? raw.replace(/\n$/, '') : raw.replace(/\n/g, ' '));
+        onChange(cleaned);
+      });
+
+      el.addEventListener('blur', () => {
+        if (!el.innerText.trim()) el.innerHTML = '';
+        saveCurrentDeck(true);
+      });
+    }
+
+    // プレビューでの2本指ピンチ＆右下ハンドルによる画像・動画サイズ変更
+    function attachPinchAndDragResize(boxEl, initialScale, onScaleChange) {
+      if (!boxEl) return;
+      let currentScale = Math.max(20, Math.min(100, Number(initialScale) || 80));
+      const badgeEl = boxEl.querySelector('.resize-badge');
+
+      const applyScale = (next) => {
+        currentScale = Math.max(20, Math.min(100, Math.round(next)));
+        boxEl.style.width = currentScale + '%';
+        if (badgeEl) badgeEl.textContent = currentScale + '%';
+        onScaleChange(currentScale);
+      };
+
+      // 1) iPad 2本指ピンチ操作
+      let pinchStartDist = 0;
+      let pinchStartScale = currentScale;
+
+      boxEl.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 2) {
+          e.preventDefault();
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          pinchStartDist = Math.hypot(dx, dy) || 1;
+          pinchStartScale = currentScale;
+        }
+      }, { passive: false });
+
+      boxEl.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 2 && pinchStartDist > 0) {
+          e.preventDefault();
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          const dist = Math.hypot(dx, dy);
+          applyScale(pinchStartScale * (dist / pinchStartDist));
+        }
+      }, { passive: false });
+
+      boxEl.addEventListener('touchend', () => {
+        if (pinchStartDist > 0) {
+          pinchStartDist = 0;
+          saveCurrentDeck(true);
+        }
+      });
+
+      // 2) 右下ドラッグハンドル（1本指やPCマウスでも操作可能）
+      const handle = boxEl.querySelector('.resize-corner-handle');
+      if (handle) {
+        handle.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const parentWidth = boxEl.parentElement.getBoundingClientRect().width || 600;
+          const startX = e.clientX;
+          const startScale = currentScale;
+
+          const onMove = (ev) => {
+            // 中央配置なので左右対称に広がるよう移動量を2倍換算
+            const deltaPct = ((ev.clientX - startX) * 2 / parentWidth) * 100;
+            applyScale(startScale + deltaPct);
+          };
+          const onUp = () => {
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onUp);
+            saveCurrentDeck(true);
+          };
+          window.addEventListener('pointermove', onMove);
+          window.addEventListener('pointerup', onUp);
+        });
+      }
     }
 
     // =========================================================
@@ -1800,36 +2261,46 @@
 
       const deck = getCurrentDeck();
       const sel = document.getElementById('previewScreenSelect');
-      const options = [`<option value="start" ${playState.screen === 'start' ? 'selected' : ''}>スタート画面</option>`];
+      const opts = [`<option value="start" ${playState.screen === 'start' ? 'selected' : ''}>スタート画面</option>`];
       (deck?.questions || []).forEach((q, idx) => {
-        const shortText = (q.text || `問題 ${idx + 1}`).slice(0, 14);
+        const shortText = (q.text || `問題 ${idx + 1}`).slice(0, 15);
         const isSelected = playState.screen === 'question' && playState.questions[playState.index]?.id === q.id;
-        options.push(
-          `<option value="q_${idx}" ${isSelected ? 'selected' : ''}>第${idx + 1}問: ${escapeHtml(shortText)}</option>`
-        );
+        opts.push(`<option value="q_${idx}" ${isSelected ? 'selected' : ''}>第${idx + 1}問: ${escapeHtml(shortText)}</option>`);
       });
-      options.push(`<option value="result" ${playState.screen === 'result' ? 'selected' : ''}>結果画面</option>`);
-      sel.innerHTML = options.join('');
+      opts.push(`<option value="result" ${playState.screen === 'result' ? 'selected' : ''}>結果画面</option>`);
+      sel.innerHTML = opts.join('');
 
-      // 結果画面以外では「この画面を編集」を表示
-      document.getElementById('quickEditFromPreviewBtn').classList.toggle('hidden', playState.screen === 'result');
+      document.getElementById('previewPopupTestBtn').classList.toggle('hidden', playState.screen !== 'question');
     }
 
-    function buildMediaElementHtml(mediaRec) {
+    function buildPlayMediaHtml(mediaRec, scalePct, isPreview, boxId) {
       if (!mediaRec) return '';
-      if (mediaRec.kind === 'image') {
-        return `<img src="${mediaRec.url}" alt="${escapeHtml(mediaRec.name)}" />`;
-      }
-      if (mediaRec.kind === 'video') {
-        return `<video src="${mediaRec.url}" controls playsinline webkit-playsinline preload="metadata"></video>`;
-      }
       if (mediaRec.kind === 'audio') {
         return `<audio src="${mediaRec.url}" controls preload="metadata"></audio>`;
       }
-      return '';
+      const w = Math.max(20, Math.min(100, Number(scalePct) || 80));
+      const mediaTag =
+        mediaRec.kind === 'image'
+          ? `<img src="${mediaRec.url}" alt="${escapeHtml(mediaRec.name)}" />`
+          : `<video src="${mediaRec.url}" controls playsinline webkit-playsinline preload="metadata"></video>`;
+
+      return `
+        <div class="resizable-media-box" id="${boxId}" style="width:${w}%;">
+          ${mediaTag}
+          ${
+            isPreview
+              ? `
+            <span class="resize-badge">${w}%</span>
+            <span class="resize-corner-handle" title="ドラッグまたは2本指ピンチでサイズ変更">↘</span>
+          `
+              : ''
+          }
+        </div>
+      `;
     }
 
     async function render() {
+      closeFeedbackPopup(false);
       stopAllPlayingMedia();
       revokeAllObjectUrls();
 
@@ -1841,10 +2312,10 @@
       document.getElementById('adminHeaderActions').classList.toggle('hidden', !isAdmin);
 
       const previewBtn = document.getElementById('togglePreviewBtn');
-      previewBtn.textContent = currentMode === 'preview' ? '設定・編集へ戻る' : 'プレビュー';
+      previewBtn.textContent = currentMode === 'preview' ? 'フォーム編集へ戻る' : 'プレビュー';
 
-      const headerTitle = document.getElementById('headerTitleText');
-      headerTitle.textContent = currentMode === 'play' ? (deck?.title || 'オフラインクイズ') : 'クイズ設定・編集';
+      document.getElementById('headerTitleText').textContent =
+        currentMode === 'play' ? (deck?.title || 'オフラインクイズ') : 'クイズ編集';
 
       renderDeckSelector();
       renderPreviewBar();
@@ -1861,10 +2332,10 @@
     }
 
     // =========================================================
-    // 8. 公開画面 ＆ プレビュー画面の描画
+    // 8. 公開画面 ＆ プレビュー（直接編集・ピンチリサイズ対応）
     // =========================================================
     function startPlaySession(deck, forceOriginalOrder = false) {
-      const list = deck.questions.map((q, origIdx) => ({ ...q, _origIdx: origIdx }));
+      const list = deck.questions.map((q) => ({ ...q }));
       if (deck.shuffle && !forceOriginalOrder) {
         for (let i = list.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
@@ -1891,25 +2362,45 @@
         return;
       }
 
-      // --- スタート画面（シャッフル・効果音選択なし） ---
+      // --- スタート画面 ---
       if (playState.screen === 'start') {
+        const showDesc = isPreview || Boolean(deck.description);
         root.innerHTML = `
           <div class="card play-card play-start-card">
-            ${isPreview ? `<button type="button" class="preview-quick-chip" id="inlineQuickEditBtn">✏️ タイトル・外観を編集</button>` : ''}
             <div class="play-count-pill">全 ${deck.questions.length} 問</div>
-            <h1 class="play-title">${escapeHtml(deck.title || '無題のクイズ')}</h1>
-            ${deck.description ? `<p class="play-desc">${escapeHtml(deck.description)}</p>` : '<div style="margin-bottom:24px;"></div>'}
+            <h1 class="play-title" id="playTitleEl" data-placeholder="タイトルをタップして入力">${escapeHtml(deck.title || '')}</h1>
+            ${
+              showDesc
+                ? `<p class="play-desc" id="playDescEl" data-placeholder="説明文をタップして入力（空欄なら公開画面で非表示）">${escapeHtml(deck.description || '')}</p>`
+                : '<div style="margin-bottom:24px;"></div>'
+            }
             <button type="button" class="btn btn-primary btn-lg" id="startQuizBtn" ${deck.questions.length === 0 ? 'disabled' : ''}>
               クイズをスタート
             </button>
           </div>
         `;
+
+        if (isPreview) {
+          bindInlineEditable(document.getElementById('playTitleEl'), {
+            multiline: false,
+            onChange: (val) => {
+              deck.title = val;
+              saveCurrentDeckDebounced();
+            }
+          });
+          bindInlineEditable(document.getElementById('playDescEl'), {
+            multiline: true,
+            onChange: (val) => {
+              deck.description = val;
+              saveCurrentDeckDebounced();
+            }
+          });
+        }
+
         document.getElementById('startQuizBtn').onclick = () => {
-          startPlaySession(deck, false);
+          startPlaySession(deck, isPreview);
           render();
         };
-        const inlineBtn = document.getElementById('inlineQuickEditBtn');
-        if (inlineBtn) inlineBtn.onclick = () => openQuickEditModal();
         return;
       }
 
@@ -1919,26 +2410,22 @@
           playState.screen = 'start';
           return renderPlayView();
         }
-        if (playState.index >= playState.questions.length) {
-          playState.index = 0;
-        }
-        const q = playState.questions[playState.index];
+        if (playState.index >= playState.questions.length) playState.index = 0;
+
+        const sessionQ = playState.questions[playState.index];
+        const realQ = deck.questions.find((item) => item.id === sessionQ.id) || sessionQ;
         const total = playState.questions.length;
         const answered = playState.selectedIndex !== null;
         const pct = Math.round(((playState.index + (answered ? 1 : 0)) / total) * 100);
-        const qMedia = await getMediaUrl(q.mediaId);
-        const expMedia = answered ? await getMediaUrl(q.explanationMediaId) : null;
-        const isCorrect = answered && playState.selectedIndex === q.correctIndex;
+        const qMedia = await getMediaUrl(realQ.mediaId);
         const labels = ['A', 'B', 'C', 'D', 'E', 'F'];
 
-        // 選択肢に長文がある場合は1列表示にフォールバック
-        const hasLongChoice = q.choices.some((c) => (c || '').length > 26);
-        const canTwoCol = q.choices.length >= 4 && !hasLongChoice;
+        const hasLongChoice = realQ.choices.some((c) => (c || '').length > 26);
+        const canTwoCol = realQ.choices.length >= 4 && !hasLongChoice;
 
         root.innerHTML = `
           <div class="card play-card">
-            ${isPreview ? `<button type="button" class="preview-quick-chip" id="inlineQuickEditBtn">✏️ この問題を編集</button>` : ''}
-            <div class="progress-wrap" style="${isPreview ? 'padding-right:136px;' : ''}">
+            <div class="progress-wrap">
               <div class="progress-text">
                 <span>第 ${playState.index + 1} 問 / 全 ${total} 問</span>
                 <span>スコア: ${playState.score}</span>
@@ -1948,88 +2435,90 @@
               </div>
             </div>
 
-            ${qMedia ? `<div class="play-media-wrap">${buildMediaElementHtml(qMedia)}</div>` : ''}
-            <div class="play-question-text">${escapeHtml(q.text || '（問題文が未入力です）')}</div>
+            ${
+              qMedia
+                ? `<div class="play-media-wrap">${buildPlayMediaHtml(qMedia, realQ.mediaScale, isPreview, 'playQMediaBox')}</div>`
+                : ''
+            }
+
+            <div class="play-question-text" id="playQTextEl" data-placeholder="問題文をタップして入力">${escapeHtml(realQ.text || (isPreview ? '' : '（問題文なし）'))}</div>
 
             <div class="play-choices ${canTwoCol ? 'can-two-col' : ''}">
-              ${q.choices
+              ${realQ.choices
                 .map((choice, idx) => {
+                  // 不正解時に正解の選択肢はハイライトしない（正解を明かさない）
                   let cls = '';
                   if (answered) {
-                    if (idx === q.correctIndex) cls = 'correct';
-                    else if (idx === playState.selectedIndex) cls = 'wrong';
+                    if (idx === playState.selectedIndex) {
+                      cls = idx === realQ.correctIndex ? 'correct' : 'wrong';
+                    }
                   }
+                  const tag = isPreview ? 'div' : 'button';
                   return `
-                    <button type="button" class="play-choice-btn ${cls}" data-idx="${idx}" ${answered ? 'disabled' : ''}>
-                      <span class="choice-index">${labels[idx] || idx + 1}</span>
-                      <span>${escapeHtml(choice || `選択肢 ${idx + 1}`)}</span>
-                    </button>
+                    <${tag} ${!isPreview ? 'type="button"' : ''} class="play-choice-btn ${cls} ${answered && !isPreview ? 'is-disabled' : ''}" data-idx="${idx}">
+                      <span class="choice-index" data-trigger-answer="${idx}" title="${isPreview ? 'タップして回答ポップアップを確認' : ''}">${labels[idx] || idx + 1}</span>
+                      <span class="choice-text-span" data-choice-edit="${idx}" data-placeholder="選択肢 ${idx + 1}">${escapeHtml(choice || (isPreview ? '' : `選択肢 ${idx + 1}`))}</span>
+                      ${isPreview ? `<span class="preview-test-pill" data-trigger-answer="${idx}">判定確認</span>` : ''}
+                    </${tag}>
                   `;
                 })
                 .join('')}
             </div>
-
-            ${
-              answered
-                ? `
-              <div class="feedback-box ${isCorrect ? 'correct' : 'wrong'}">
-                <div class="feedback-title">${isCorrect ? '⭕ 正解！' : '❌ ざんねん！'}</div>
-                ${
-                  !isCorrect
-                    ? `<div style="font-weight:700;margin-bottom:8px;font-size:calc(0.98rem * var(--scale-other));">正解：${escapeHtml(
-                        q.choices[q.correctIndex] || ''
-                      )}</div>`
-                    : ''
-                }
-                ${q.explanation ? `<p class="feedback-exp">${escapeHtml(q.explanation)}</p>` : ''}
-                ${expMedia ? `<div class="play-media-wrap" style="margin-top:10px;">${buildMediaElementHtml(expMedia)}</div>` : ''}
-                <div style="text-align:right;margin-top:12px;">
-                  <button type="button" class="btn btn-primary" id="nextQuestionBtn">
-                    ${playState.index + 1 < total ? '次の問題へ →' : '結果を見る →'}
-                  </button>
-                </div>
-              </div>
-            `
-                : ''
-            }
           </div>
         `;
 
-        const inlineBtn = document.getElementById('inlineQuickEditBtn');
-        if (inlineBtn) inlineBtn.onclick = () => openQuickEditModal();
+        if (isPreview) {
+          // 問題文の直接編集
+          bindInlineEditable(document.getElementById('playQTextEl'), {
+            multiline: true,
+            onChange: (val) => {
+              realQ.text = val;
+              sessionQ.text = val;
+              saveCurrentDeckDebounced();
+            }
+          });
 
-        if (!answered) {
-          root.querySelectorAll('.play-choice-btn').forEach((btn) => {
-            btn.onclick = () => {
-              const idx = Number(btn.dataset.idx);
-              const ok = idx === q.correctIndex;
-              playState.selectedIndex = idx;
-              if (ok) playState.score++;
-              playState.history.push({
-                question: q.text,
-                selected: q.choices[idx],
-                correct: q.choices[q.correctIndex],
-                isCorrect: ok
-              });
-              playTone(ok);
-              render();
+          // 各選択肢テキストの直接編集
+          root.querySelectorAll('[data-choice-edit]').forEach((span) => {
+            const cIdx = Number(span.dataset.choiceEdit);
+            bindInlineEditable(span, {
+              multiline: false,
+              onChange: (val) => {
+                realQ.choices[cIdx] = val;
+                sessionQ.choices[cIdx] = val;
+                saveCurrentDeckDebounced();
+              }
+            });
+          });
+
+          // 画像・動画の2本指ピンチ＆ドラッグリサイズ
+          if (qMedia && qMedia.kind !== 'audio') {
+            attachPinchAndDragResize(document.getElementById('playQMediaBox'), realQ.mediaScale, (newScale) => {
+              realQ.mediaScale = newScale;
+              sessionQ.mediaScale = newScale;
+              saveCurrentDeckDebounced();
+            });
+          }
+
+          // 記号バッジ（A,B..）または「判定確認」タップで正誤ポップアップ表示
+          root.querySelectorAll('[data-trigger-answer]').forEach((trigger) => {
+            trigger.onclick = (e) => {
+              e.stopPropagation();
+              handleChoiceAnswer(Number(trigger.dataset.triggerAnswer), realQ);
             };
           });
-        } else {
-          document.getElementById('nextQuestionBtn').onclick = () => {
-            if (playState.index + 1 < total) {
-              playState.index++;
-              playState.selectedIndex = null;
-            } else {
-              playState.screen = 'result';
-            }
-            render();
-          };
+        } else if (!answered) {
+          root.querySelectorAll('.play-choice-btn').forEach((btn) => {
+            btn.onclick = () => {
+              if (playState.selectedIndex !== null) return;
+              handleChoiceAnswer(Number(btn.dataset.idx), realQ);
+            };
+          });
         }
         return;
       }
 
-      // --- 結果発表画面 ---
+      // --- 結果発表画面（不正解の問題でも正解はネタバレ表示しない） ---
       if (playState.screen === 'result') {
         const total = playState.questions.length || deck.questions.length;
         const rate = total ? Math.round((playState.score / total) * 100) : 0;
@@ -2058,8 +2547,7 @@
                     ${h.isCorrect ? '⭕' : '❌'} Q${i + 1}. ${escapeHtml(h.question)}
                   </div>
                   <div style="color:var(--text-muted);">
-                    回答：${escapeHtml(h.selected)}
-                    ${!h.isCorrect ? ` ／ 正解：<strong>${escapeHtml(h.correct)}</strong>` : ''}
+                    あなたの回答：${escapeHtml(h.selected)}
                   </div>
                 </div>
               `
@@ -2070,8 +2558,9 @@
             }
           </div>
         `;
+
         document.getElementById('retryBtn').onclick = () => {
-          startPlaySession(deck, false);
+          startPlaySession(deck, isPreview);
           render();
         };
         document.getElementById('backToStartBtn').onclick = () => {
@@ -2082,8 +2571,216 @@
     }
 
     // =========================================================
-    // 9. 設定・問題一覧編集画面の描画
+    // 9. 正誤ポップアップ（プレビュー内ダイレクト編集＆正解非表示対応）
     // =========================================================
+    async function handleChoiceAnswer(idx, realQ) {
+      stopAllPlayingMedia();
+      const isPreview = currentMode === 'preview';
+      const ok = idx === realQ.correctIndex;
+
+      if (!isPreview) {
+        playState.selectedIndex = idx;
+        if (ok) playState.score++;
+        playState.history.push({
+          question: realQ.text,
+          selected: realQ.choices[idx] || `選択肢 ${idx + 1}`,
+          isCorrect: ok
+        });
+        // 背景の選択ボタンだけ色を反映（正解選択肢は明かさない）
+        const btns = document.querySelectorAll('#playView .play-choice-btn');
+        btns.forEach((b, bIdx) => {
+          b.classList.add('is-disabled');
+          if (bIdx === idx) b.classList.add(ok ? 'correct' : 'wrong');
+        });
+      }
+
+      playTone(ok);
+      await openFeedbackPopup(realQ, ok);
+    }
+
+    async function openFeedbackPopup(realQ, isCorrectState) {
+      const deck = getCurrentDeck();
+      if (!deck || !realQ) return;
+      const isPreview = currentMode === 'preview';
+      const overlay = document.getElementById('feedbackPopupOverlay');
+      const card = document.getElementById('feedbackPopupCard');
+
+      card.classList.toggle('wrong', !isCorrectState);
+      overlay.classList.remove('hidden');
+
+      const fb = getEffectiveFeedback(deck, realQ);
+      const expMedia = await getMediaUrl(realQ.explanationMediaId);
+      const total = playState.questions.length || deck.questions.length;
+      const hasNext = playState.index + 1 < total;
+
+      const showWrongBox = !isCorrectState && (isPreview || Boolean(fb.wrongMessage.trim()));
+      const showExpBox = isPreview || Boolean((realQ.explanation || '').trim());
+
+      card.innerHTML = `
+        ${
+          isPreview
+            ? `
+          <div class="popup-preview-toolbar">
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn-dark-outline" id="popSwitchCorrect" style="${isCorrectState ? 'background:#16a34a;border-color:#16a34a;' : ''}">⭕ 正解時</button>
+              <button type="button" class="btn-dark-outline" id="popSwitchWrong" style="${!isCorrectState ? 'background:#dc2626;border-color:#dc2626;' : ''}">❌ 不正解時</button>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn-dark-outline" id="popApplyAllBtn" title="見出しと不正解メッセージを全問の初期値にします">全問に適用</button>
+              <button type="button" class="btn-dark-outline" id="popClosePreviewBtn">✕ 閉じる</button>
+            </div>
+          </div>
+        `
+            : ''
+        }
+
+        <div class="feedback-popup-title" id="popupTitleEl" data-placeholder="${isCorrectState ? '正解時の見出しを入力' : '不正解時の見出しを入力'}">${escapeHtml(isCorrectState ? fb.correctTitle : fb.wrongTitle)}</div>
+
+        ${
+          showWrongBox
+            ? `<div class="feedback-wrong-msg" id="popupWrongMsgEl" data-placeholder="不正解時のメッセージをタップして入力（空欄なら非表示・正解は表示されません）">${escapeHtml(fb.wrongMessage)}</div>`
+            : ''
+        }
+
+        ${
+          expMedia
+            ? `<div class="play-media-wrap" style="margin-bottom:14px;">${buildPlayMediaHtml(expMedia, realQ.explanationMediaScale, isPreview, 'popupExpMediaBox')}</div>`
+            : ''
+        }
+
+        ${
+          showExpBox
+            ? `<div class="feedback-popup-exp" id="popupExpEl" data-placeholder="解説・補足テキストをタップして入力（空欄なら非表示）">${escapeHtml(realQ.explanation || '')}</div>`
+            : ''
+        }
+
+        <div style="margin-top:8px;">
+          <button type="button" class="btn btn-primary btn-lg" id="popupNextBtn" style="width:100%;">
+            ${hasNext ? '次の問題へ →' : '結果を見る →'}
+          </button>
+        </div>
+      `;
+
+      if (isPreview) {
+        document.getElementById('popSwitchCorrect').onclick = () => openFeedbackPopup(realQ, true);
+        document.getElementById('popSwitchWrong').onclick = () => openFeedbackPopup(realQ, false);
+        document.getElementById('popClosePreviewBtn').onclick = () => closeFeedbackPopup(true);
+
+        document.getElementById('popApplyAllBtn').onclick = async () => {
+          const curFb = getEffectiveFeedback(deck, realQ);
+          deck.correctTitle = curFb.correctTitle;
+          deck.wrongTitle = curFb.wrongTitle;
+          deck.wrongMessage = curFb.wrongMessage;
+          deck.questions.forEach((q) => {
+            q.correctTitle = null;
+            q.wrongTitle = null;
+            q.wrongMessage = null;
+          });
+          await saveCurrentDeck(true);
+          showToast('見出し・不正解メッセージを全問に適用しました');
+        };
+
+        bindInlineEditable(document.getElementById('popupTitleEl'), {
+          multiline: false,
+          onChange: (val) => {
+            if (isCorrectState) realQ.correctTitle = val;
+            else realQ.wrongTitle = val;
+            saveCurrentDeckDebounced();
+          }
+        });
+
+        const wrongEl = document.getElementById('popupWrongMsgEl');
+        if (wrongEl) {
+          bindInlineEditable(wrongEl, {
+            multiline: true,
+            onChange: (val) => {
+              realQ.wrongMessage = val;
+              saveCurrentDeckDebounced();
+            }
+          });
+        }
+
+        const expEl = document.getElementById('popupExpEl');
+        if (expEl) {
+          bindInlineEditable(expEl, {
+            multiline: true,
+            onChange: (val) => {
+              realQ.explanation = val;
+              saveCurrentDeckDebounced();
+            }
+          });
+        }
+
+        if (expMedia && expMedia.kind !== 'audio') {
+          attachPinchAndDragResize(document.getElementById('popupExpMediaBox'), realQ.explanationMediaScale, (newScale) => {
+            realQ.explanationMediaScale = newScale;
+            saveCurrentDeckDebounced();
+          });
+        }
+      }
+
+      document.getElementById('popupNextBtn').onclick = () => {
+        closeFeedbackPopup(false);
+        if (playState.index + 1 < total) {
+          playState.index++;
+          playState.selectedIndex = null;
+        } else {
+          playState.screen = 'result';
+        }
+        render();
+      };
+    }
+
+    function closeFeedbackPopup(resetSelection = false) {
+      const overlay = document.getElementById('feedbackPopupOverlay');
+      if (!overlay.classList.contains('hidden')) {
+        overlay.querySelectorAll('video, audio').forEach((el) => {
+          try { el.pause(); } catch (e) {}
+        });
+        overlay.classList.add('hidden');
+      }
+      if (resetSelection) playState.selectedIndex = null;
+    }
+
+    document.getElementById('feedbackPopupOverlay').addEventListener('click', (e) => {
+      // プレビュー中のみ背景タップでポップアップを閉じられる
+      if (e.target.id === 'feedbackPopupOverlay' && currentMode === 'preview') {
+        closeFeedbackPopup(true);
+      }
+    });
+
+    document.getElementById('previewPopupTestBtn').onclick = () => {
+      const deck = getCurrentDeck();
+      const sessionQ = playState.questions[playState.index];
+      const realQ = deck?.questions.find((q) => q.id === sessionQ?.id);
+      if (realQ) openFeedbackPopup(realQ, true);
+    };
+
+    // =========================================================
+    // 10. Googleフォーム風の直感的な編集画面 + ドラッグ並び替え
+    // =========================================================
+    function buildCompactMediaPreviewHtml(mediaRec, removeClass) {
+      if (!mediaRec) return '';
+      if (mediaRec.kind === 'audio') {
+        return `
+          <div class="gf-attached-media audio-only">
+            <audio src="${mediaRec.url}" controls preload="metadata"></audio>
+            <button type="button" class="gf-media-remove-fab ${removeClass}" title="メディアを削除">✕</button>
+          </div>
+        `;
+      }
+      const tag =
+        mediaRec.kind === 'image'
+          ? `<img src="${mediaRec.url}" alt="${escapeHtml(mediaRec.name)}" />`
+          : `<video src="${mediaRec.url}" controls playsinline webkit-playsinline preload="metadata"></video>`;
+      return `
+        <div class="gf-attached-media">
+          ${tag}
+          <button type="button" class="gf-media-remove-fab ${removeClass}" title="メディアを削除">✕</button>
+        </div>
+      `;
+    }
+
     async function renderEditView() {
       const root = document.getElementById('editView');
       const deck = getCurrentDeck();
@@ -2095,151 +2792,75 @@
         if (q.explanationMediaId) mediaMap[q.explanationMediaId] = await getMediaUrl(q.explanationMediaId);
       }
 
+      const mediaIconSvg = `
+        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="3" ry="3"></rect>
+          <circle cx="8.5" cy="8.5" r="1.5"></circle>
+          <polyline points="21 15 16 10 5 21"></polyline>
+        </svg>
+      `;
+
       root.innerHTML = `
-        <!-- クイズ基本情報・イメージカラー・動作・文字サイズ設定カード -->
-        <div class="card">
-          <h2 class="section-heading">🎨 クイズの設定・デザイン</h2>
-          <div style="display:grid;gap:12px;">
-            <div>
-              <label class="field-label">クイズのタイトル</label>
-              <input type="text" id="deckTitleInput" value="${escapeHtml(deck.title)}" placeholder="例：理科・動物クイズ" />
-            </div>
-            <div>
-              <label class="field-label">説明文（スタート画面に表示・空欄でも可）</label>
-              <textarea id="deckDescInput" placeholder="クイズの説明やルールを入力...">${escapeHtml(deck.description || '')}</textarea>
-            </div>
-          </div>
-
-          <div class="settings-two-col">
-            <!-- 左カラム：イメージカラー ＆ 出題動作 -->
-            <div>
-              <label class="field-label">全体のイメージカラー</label>
-              <div class="color-palette" style="margin-bottom:16px;">
-                ${THEME_PRESETS.map(
-                  (c) => `
-                  <button type="button" class="color-swatch ${deck.themeColor.toLowerCase() === c.hex ? 'active' : ''}"
-                    style="background:${c.hex};" data-hex="${c.hex}" title="${c.name}" aria-label="${c.name}"></button>
-                `
-                ).join('')}
-                <label class="color-custom-wrap" title="自由な色を選択">
-                  <input type="color" id="customThemeColorInput" value="${escapeHtml(deck.themeColor)}" />
-                  <span>自由選択</span>
-                </label>
-              </div>
-
-              <label class="field-label">出題と音の動作設定</label>
-              <label class="switch-row">
-                <span>🔀 出題順をシャッフルする</span>
-                <input type="checkbox" id="deckShuffleToggle" ${deck.shuffle ? 'checked' : ''} />
-              </label>
-              <label class="switch-row">
-                <span>🔊 正誤の効果音（ピンポン/ブブー）</span>
-                <input type="checkbox" id="deckSoundToggle" ${deck.sound !== false ? 'checked' : ''} />
-              </label>
-            </div>
-
-            <!-- 右カラム：公開画面の文字サイズ設定（パーツ別） -->
-            <div>
-              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-                <label class="field-label" style="margin:0;">公開画面の文字サイズ</label>
-                <button type="button" class="btn btn-soft btn-sm" id="resetFontScaleBtn" style="padding:3px 9px;font-size:0.76rem;">標準に戻す</button>
-              </div>
-              <div class="font-control-list">
-                <div class="font-control-row">
-                  <span class="font-control-label">問題文</span>
-                  <div class="stepper">
-                    <button type="button" class="stepper-btn font-step" data-target="question" data-delta="-10">−</button>
-                    <span class="stepper-val" id="val-font-question">${deck.fontScale.question}%</span>
-                    <button type="button" class="stepper-btn font-step" data-target="question" data-delta="10">＋</button>
-                  </div>
-                </div>
-                <div class="font-control-row">
-                  <span class="font-control-label">選択肢</span>
-                  <div class="stepper">
-                    <button type="button" class="stepper-btn font-step" data-target="choice" data-delta="-10">−</button>
-                    <span class="stepper-val" id="val-font-choice">${deck.fontScale.choice}%</span>
-                    <button type="button" class="stepper-btn font-step" data-target="choice" data-delta="10">＋</button>
-                  </div>
-                </div>
-                <div class="font-control-row">
-                  <span class="font-control-label">タイトル・解説等</span>
-                  <div class="stepper">
-                    <button type="button" class="stepper-btn font-step" data-target="other" data-delta="-10">−</button>
-                    <span class="stepper-val" id="val-font-other">${deck.fontScale.other}%</span>
-                    <button type="button" class="stepper-btn font-step" data-target="other" data-delta="10">＋</button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-soft btn-sm" id="exportDeckBtn">📤 バックアップ書き出し</button>
-              <button type="button" class="btn btn-soft btn-sm" id="importDeckBtn">📥 バックアップ読み込み</button>
-            </div>
-            <button type="button" class="btn btn-accent-soft btn-sm" id="previewStartFromCardBtn">👁️ 公開画面をプレビュー</button>
-          </div>
+        <!-- Googleフォーム風 タイトルカード -->
+        <div class="gf-title-card">
+          <input type="text" id="deckTitleInput" class="gf-line-input gf-quiz-title-input" value="${escapeHtml(deck.title)}" placeholder="クイズのタイトル" />
+          <textarea id="deckDescInput" class="gf-line-input gf-quiz-desc-input" rows="1" placeholder="クイズの説明（任意）">${escapeHtml(deck.description || '')}</textarea>
         </div>
 
-        <!-- 問題リスト -->
+        <!-- Googleフォーム風 問題カードリスト -->
         <div id="questionsContainer">
           ${deck.questions
             .map((q, qIdx) => {
               const qMedia = q.mediaId ? mediaMap[q.mediaId] : null;
               const expMedia = q.explanationMediaId ? mediaMap[q.explanationMediaId] : null;
+              const isPanelOpen = openFeedbackPanels.has(q.id);
+              const hasCustomFeedback =
+                Boolean(q.explanation) ||
+                Boolean(q.explanationMediaId) ||
+                Boolean(q.correctTitle) ||
+                Boolean(q.wrongTitle) ||
+                Boolean(q.wrongMessage);
+
               return `
-                <div class="question-card" id="q-card-${q.id}" data-qidx="${qIdx}">
-                  <div class="q-card-header">
-                    <span class="q-badge">問題 ${qIdx + 1}</span>
-                    <div class="q-actions">
-                      <button type="button" class="btn btn-accent-soft btn-sm q-preview-this">👁️ この問題をプレビュー</button>
-                      <button type="button" class="btn btn-soft btn-sm q-move-up" ${qIdx === 0 ? 'disabled' : ''}>↑</button>
-                      <button type="button" class="btn btn-soft btn-sm q-move-down" ${qIdx === deck.questions.length - 1 ? 'disabled' : ''}>↓</button>
-                      <button type="button" class="btn btn-soft btn-sm q-dup">複製</button>
-                      <button type="button" class="btn btn-danger btn-sm q-del">削除</button>
-                    </div>
+                <div class="gf-q-card" data-qid="${q.id}" data-qidx="${qIdx}">
+                  <!-- ドラッグ並び替え用 6点ハンドル -->
+                  <div class="gf-drag-handle" title="ドラッグして順番を入れ替え">
+                    <svg width="24" height="10" viewBox="0 0 24 10" fill="currentColor" aria-hidden="true">
+                      <circle cx="5" cy="2.5" r="1.5"></circle>
+                      <circle cx="12" cy="2.5" r="1.5"></circle>
+                      <circle cx="19" cy="2.5" r="1.5"></circle>
+                      <circle cx="5" cy="7.5" r="1.5"></circle>
+                      <circle cx="12" cy="7.5" r="1.5"></circle>
+                      <circle cx="19" cy="7.5" r="1.5"></circle>
+                    </svg>
                   </div>
 
-                  <label class="field-label">問題文</label>
-                  <textarea class="q-text-input" placeholder="問題文を入力...">${escapeHtml(q.text)}</textarea>
-
-                  <div class="media-box">
-                    <div class="media-box-header">
-                      <span style="font-size:0.86rem;font-weight:700;">📎 問題メディア（画像・動画・音声）</span>
-                      <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                        <label class="btn btn-soft btn-sm" style="margin:0;">
-                          ファイルを選択
-                          <input type="file" class="q-media-input hidden" accept="image/*,video/*,audio/*" />
-                        </label>
-                        ${qMedia ? `<button type="button" class="btn btn-danger btn-sm q-media-remove">削除</button>` : ''}
-                      </div>
-                    </div>
-                    ${
-                      qMedia
-                        ? `
-                      <div class="media-preview">
-                        ${buildMediaElementHtml(qMedia)}
-                        <div class="media-meta">${escapeHtml(qMedia.name)} (${formatBytes(qMedia.size)})</div>
-                      </div>
-                    `
-                        : ''
-                    }
+                  <!-- 問題番号 ＋ 問題文 ＋ メディアアイコンボタン -->
+                  <div class="gf-q-top-row">
+                    <span class="gf-q-num">Q${qIdx + 1}</span>
+                    <textarea class="gf-line-input gf-q-text-input" rows="1" placeholder="問題文を入力">${escapeHtml(q.text)}</textarea>
+                    <label class="gf-media-attach-btn" title="画像・動画・音声を追加">
+                      ${mediaIconSvg}
+                      <input type="file" class="q-media-input hidden" accept="image/*,video/*,audio/*" />
+                    </label>
                   </div>
 
-                  <label class="field-label" style="margin-top:12px;">選択肢（左のボタンをタップして正解を指定）</label>
-                  <div class="choice-list">
+                  ${qMedia ? buildCompactMediaPreviewHtml(qMedia, 'q-media-remove') : ''}
+
+                  <!-- 選択肢リスト（丸印タップで正解指定） -->
+                  <div class="gf-choices-wrap">
                     ${q.choices
                       .map(
                         (c, cIdx) => `
-                      <div class="choice-row">
-                        <button type="button" class="correct-toggle ${q.correctIndex === cIdx ? 'is-correct' : ''}" data-cidx="${cIdx}">
-                          ${q.correctIndex === cIdx ? '正解' : cIdx + 1}
+                      <div class="gf-choice-row">
+                        <button type="button" class="gf-radio ${q.correctIndex === cIdx ? 'is-correct' : ''}" data-cidx="${cIdx}" title="タップして正解に設定">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
                         </button>
-                        <input type="text" class="choice-input" data-cidx="${cIdx}" value="${escapeHtml(c)}" placeholder="選択肢 ${cIdx + 1}" />
+                        <input type="text" class="gf-line-input gf-choice-input" data-cidx="${cIdx}" value="${escapeHtml(c)}" placeholder="選択肢 ${cIdx + 1}" />
+                        ${q.correctIndex === cIdx ? `<span class="gf-correct-tag">正解</span>` : ''}
                         ${
                           q.choices.length > 2
-                            ? `<button type="button" class="btn btn-soft btn-sm choice-del" data-cidx="${cIdx}">✕</button>`
+                            ? `<button type="button" class="icon-btn choice-del" data-cidx="${cIdx}" title="選択肢を削除" style="width:30px;height:30px;">✕</button>`
                             : ''
                         }
                       </div>
@@ -2247,38 +2868,66 @@
                       )
                       .join('')}
                   </div>
+
                   ${
                     q.choices.length < 6
-                      ? `<button type="button" class="btn btn-soft btn-sm add-choice-btn">＋ 選択肢を追加</button>`
+                      ? `
+                    <button type="button" class="gf-add-choice-row add-choice-btn">
+                      <span class="gf-dummy-circle"></span>
+                      <span>選択肢を追加</span>
+                    </button>
+                  `
                       : ''
                   }
 
-                  <div style="margin-top:14px;">
-                    <label class="field-label">解説（回答後に表示・任意）</label>
-                    <textarea class="q-exp-input" placeholder="正解の理由や補足を入力...">${escapeHtml(q.explanation || '')}</textarea>
-                  </div>
-
-                  <div class="media-box">
-                    <div class="media-box-header">
-                      <span style="font-size:0.86rem;font-weight:700;">📎 解説メディア（画像・動画・音声・任意）</span>
-                      <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                        <label class="btn btn-soft btn-sm" style="margin:0;">
-                          ファイルを選択
-                          <input type="file" class="q-exp-media-input hidden" accept="image/*,video/*,audio/*" />
-                        </label>
-                        ${expMedia ? `<button type="button" class="btn btn-danger btn-sm q-exp-media-remove">削除</button>` : ''}
+                  <!-- 回答後のポップアップ表示・解説（折りたたみ式でスッキリ収納） -->
+                  <div class="gf-feedback-panel ${isPanelOpen ? '' : 'hidden'}">
+                    <div class="gf-feedback-grid">
+                      <div>
+                        <label class="field-label">正解時の見出し</label>
+                        <input type="text" class="gf-small-input q-correct-title" value="${escapeHtml(q.correctTitle ?? '')}" placeholder="${escapeHtml(deck.correctTitle || '⭕ 正解！')}" />
+                      </div>
+                      <div>
+                        <label class="field-label">不正解時の見出し</label>
+                        <input type="text" class="gf-small-input q-wrong-title" value="${escapeHtml(q.wrongTitle ?? '')}" placeholder="${escapeHtml(deck.wrongTitle || '❌ ざんねん！')}" />
                       </div>
                     </div>
-                    ${
-                      expMedia
-                        ? `
-                      <div class="media-preview">
-                        ${buildMediaElementHtml(expMedia)}
-                        <div class="media-meta">${escapeHtml(expMedia.name)} (${formatBytes(expMedia.size)})</div>
+                    <div>
+                      <label class="field-label">不正解時のメッセージ枠（正解の選択肢は自動表示されません）</label>
+                      <textarea class="gf-small-input q-wrong-msg" rows="2" placeholder="${escapeHtml(deck.wrongMessage || '例：ヒントを思い出してもう一度考えてみよう！')}">${escapeHtml(q.wrongMessage ?? '')}</textarea>
+                    </div>
+                    <div>
+                      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+                        <label class="field-label" style="margin:0;">解説・補足テキスト（任意）</label>
+                        <label class="btn btn-soft btn-sm" style="margin:0;padding:4px 10px;font-size:0.78rem;">
+                          ${mediaIconSvg}
+                          <span>解説メディア</span>
+                          <input type="file" class="q-exp-media-input hidden" accept="image/*,video/*,audio/*" />
+                        </label>
                       </div>
-                    `
-                        : ''
-                    }
+                      <textarea class="gf-small-input q-exp-input" rows="2" placeholder="回答後のポップアップに表示する解説を入力...">${escapeHtml(q.explanation || '')}</textarea>
+                      ${expMedia ? `<div style="margin-top:8px;">${buildCompactMediaPreviewHtml(expMedia, 'q-exp-media-remove')}</div>` : ''}
+                    </div>
+                  </div>
+
+                  <!-- Googleフォーム風 カード下部バー -->
+                  <div class="gf-card-footer">
+                    <button type="button" class="gf-feedback-toggle">
+                      <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                      <span>回答後の表示・解説${hasCustomFeedback ? ' ●' : ''}</span>
+                    </button>
+
+                    <div class="gf-footer-actions">
+                      <button type="button" class="icon-btn q-preview-this" title="この問題をプレビュー">
+                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                      </button>
+                      <button type="button" class="icon-btn q-dup" title="問題を複製">
+                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                      </button>
+                      <button type="button" class="icon-btn danger q-del" title="問題を削除">
+                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                      </button>
+                    </div>
                   </div>
                 </div>
               `;
@@ -2286,143 +2935,113 @@
             .join('')}
         </div>
 
-        <button type="button" class="btn btn-primary btn-lg" id="addQuestionBtn" style="width:100%;font-size:1.02rem;">＋ 問題を追加する</button>
+        <button type="button" class="gf-add-q-btn" id="addQuestionBtn">＋ 問題を追加</button>
       `;
 
-      // --- イベントバインド（クイズ設定） ---
+      // テキストエリアの高さを自動フィット
+      const descEl = document.getElementById('deckDescInput');
+      autoGrowTextarea(descEl);
+
       document.getElementById('deckTitleInput').oninput = (e) => {
         deck.title = e.target.value;
-        saveCurrentDeck(true);
+        saveCurrentDeckDebounced();
       };
-      document.getElementById('deckDescInput').oninput = (e) => {
+      descEl.oninput = (e) => {
+        autoGrowTextarea(descEl);
         deck.description = e.target.value;
-        saveCurrentDeck(true);
+        saveCurrentDeckDebounced();
       };
 
-      // イメージカラー選択
-      root.querySelectorAll('.color-swatch').forEach((btn) => {
-        btn.onclick = async () => {
-          deck.themeColor = btn.dataset.hex;
-          await saveCurrentDeck(true);
-          render();
-        };
-      });
-      document.getElementById('customThemeColorInput').oninput = (e) => {
-        deck.themeColor = e.target.value;
-        saveCurrentDeck(true);
-        root.querySelectorAll('.color-swatch').forEach((b) => {
-          b.classList.toggle('active', b.dataset.hex === deck.themeColor.toLowerCase());
-        });
-      };
-
-      // シャッフル＆効果音設定
-      document.getElementById('deckShuffleToggle').onchange = (e) => {
-        deck.shuffle = e.target.checked;
-        saveCurrentDeck(true);
-      };
-      document.getElementById('deckSoundToggle').onchange = (e) => {
-        deck.sound = e.target.checked;
-        saveCurrentDeck(true);
-      };
-
-      // 文字サイズ変更（問題文 / 選択肢 / タイトル・解説）
-      root.querySelectorAll('.font-step').forEach((btn) => {
-        btn.onclick = () => {
-          const target = btn.dataset.target;
-          const delta = Number(btn.dataset.delta);
-          const nextVal = Math.max(80, Math.min(160, (deck.fontScale[target] || 100) + delta));
-          deck.fontScale[target] = nextVal;
-          document.getElementById(`val-font-${target}`).textContent = `${nextVal}%`;
-          saveCurrentDeck(true);
-        };
-      });
-      document.getElementById('resetFontScaleBtn').onclick = () => {
-        deck.fontScale = { question: 100, choice: 100, other: 100 };
-        saveCurrentDeck(true);
-        render();
-      };
-
-      // バックアップ＆プレビュー遷移
-      document.getElementById('exportDeckBtn').onclick = () => exportDeckWithMedia(deck);
-      document.getElementById('importDeckBtn').onclick = () => document.getElementById('importFileInput').click();
-      document.getElementById('previewStartFromCardBtn').onclick = () => enterPreviewMode('start');
-
-      // 問題追加
       document.getElementById('addQuestionBtn').onclick = async () => {
-        deck.questions.push({
-          id: uid('q'),
-          text: '',
-          mediaId: null,
-          choices: ['', '', '', ''],
-          correctIndex: 0,
-          explanation: '',
-          explanationMediaId: null
-        });
+        deck.questions.push(
+          normalizeQuestion({
+            id: uid('q'),
+            text: '',
+            choices: ['', '', '', ''],
+            correctIndex: 0
+          })
+        );
         await saveCurrentDeck(true);
         await render();
         window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
       };
 
-      // 各問題カードのイベント
-      root.querySelectorAll('.question-card').forEach((card) => {
+      // 各問題カードのイベント設定
+      root.querySelectorAll('.gf-q-card').forEach((card) => {
         const qIdx = Number(card.dataset.qidx);
         const q = deck.questions[qIdx];
 
-        card.querySelector('.q-preview-this').onclick = () => enterPreviewMode('question', qIdx);
-
-        card.querySelector('.q-text-input').oninput = (e) => {
+        const qTextEl = card.querySelector('.gf-q-text-input');
+        autoGrowTextarea(qTextEl);
+        qTextEl.oninput = (e) => {
+          autoGrowTextarea(qTextEl);
           q.text = e.target.value;
-          saveCurrentDeck(true);
+          saveCurrentDeckDebounced();
+        };
+
+        // 回答後の表示パネル開閉
+        const panel = card.querySelector('.gf-feedback-panel');
+        card.querySelector('.gf-feedback-toggle').onclick = () => {
+          const willOpen = panel.classList.contains('hidden');
+          panel.classList.toggle('hidden', !willOpen);
+          if (willOpen) openFeedbackPanels.add(q.id);
+          else openFeedbackPanels.delete(q.id);
+        };
+
+        card.querySelector('.q-correct-title').oninput = (e) => {
+          q.correctTitle = e.target.value === '' ? null : e.target.value;
+          saveCurrentDeckDebounced();
+        };
+        card.querySelector('.q-wrong-title').oninput = (e) => {
+          q.wrongTitle = e.target.value === '' ? null : e.target.value;
+          saveCurrentDeckDebounced();
+        };
+        card.querySelector('.q-wrong-msg').oninput = (e) => {
+          q.wrongMessage = e.target.value === '' ? null : e.target.value;
+          saveCurrentDeckDebounced();
         };
         card.querySelector('.q-exp-input').oninput = (e) => {
           q.explanation = e.target.value;
-          saveCurrentDeck(true);
+          saveCurrentDeckDebounced();
         };
 
-        card.querySelector('.q-move-up').onclick = async () => {
-          if (qIdx === 0) return;
-          [deck.questions[qIdx - 1], deck.questions[qIdx]] = [deck.questions[qIdx], deck.questions[qIdx - 1]];
-          await saveCurrentDeck(true);
-          render();
-        };
-        card.querySelector('.q-move-down').onclick = async () => {
-          if (qIdx >= deck.questions.length - 1) return;
-          [deck.questions[qIdx + 1], deck.questions[qIdx]] = [deck.questions[qIdx], deck.questions[qIdx + 1]];
-          await saveCurrentDeck(true);
-          render();
-        };
+        // プレビュー・複製・削除
+        card.querySelector('.q-preview-this').onclick = () => enterPreviewMode('question', qIdx);
+
         card.querySelector('.q-dup').onclick = async () => {
-          const copy = JSON.parse(JSON.stringify(q));
-          copy.id = uid('q');
+          const copy = normalizeQuestion({ ...JSON.parse(JSON.stringify(q)), id: uid('q') });
           deck.questions.splice(qIdx + 1, 0, copy);
-          await saveCurrentDeck();
+          await saveCurrentDeck(false);
           render();
         };
+
         card.querySelector('.q-del').onclick = async () => {
           if (!confirm(`問題 ${qIdx + 1} を削除しますか？`)) return;
           const removed = deck.questions.splice(qIdx, 1)[0];
-          await saveCurrentDeck();
+          openFeedbackPanels.delete(removed.id);
+          await saveCurrentDeck(false);
           await deleteMediaIfUnused(removed.mediaId);
           await deleteMediaIfUnused(removed.explanationMediaId);
           render();
         };
 
+        // メディア追加・削除
         card.querySelector('.q-media-input').onchange = async (e) => {
           const file = e.target.files[0];
           if (!file) return;
           const oldId = q.mediaId;
-          showToast('メディアを保存中...');
+          showToast('メディアを追加中...');
           q.mediaId = await saveMediaFile(file);
-          await saveCurrentDeck();
+          await saveCurrentDeck(true);
           if (oldId) await deleteMediaIfUnused(oldId);
           render();
         };
-        const rmMediaBtn = card.querySelector('.q-media-remove');
-        if (rmMediaBtn) {
-          rmMediaBtn.onclick = async () => {
+        const rmMedia = card.querySelector('.q-media-remove');
+        if (rmMedia) {
+          rmMedia.onclick = async () => {
             const oldId = q.mediaId;
             q.mediaId = null;
-            await saveCurrentDeck();
+            await saveCurrentDeck(true);
             await deleteMediaIfUnused(oldId);
             render();
           };
@@ -2432,34 +3051,36 @@
           const file = e.target.files[0];
           if (!file) return;
           const oldId = q.explanationMediaId;
-          showToast('解説メディアを保存中...');
+          showToast('解説メディアを追加中...');
           q.explanationMediaId = await saveMediaFile(file);
-          await saveCurrentDeck();
+          openFeedbackPanels.add(q.id);
+          await saveCurrentDeck(true);
           if (oldId) await deleteMediaIfUnused(oldId);
           render();
         };
-        const rmExpMediaBtn = card.querySelector('.q-exp-media-remove');
-        if (rmExpMediaBtn) {
-          rmExpMediaBtn.onclick = async () => {
+        const rmExpMedia = card.querySelector('.q-exp-media-remove');
+        if (rmExpMedia) {
+          rmExpMedia.onclick = async () => {
             const oldId = q.explanationMediaId;
             q.explanationMediaId = null;
-            await saveCurrentDeck();
+            await saveCurrentDeck(true);
             await deleteMediaIfUnused(oldId);
             render();
           };
         }
 
-        card.querySelectorAll('.correct-toggle').forEach((btn) => {
+        // 選択肢の正解指定・入力・追加・削除
+        card.querySelectorAll('.gf-radio').forEach((btn) => {
           btn.onclick = async () => {
             q.correctIndex = Number(btn.dataset.cidx);
             await saveCurrentDeck(true);
             render();
           };
         });
-        card.querySelectorAll('.choice-input').forEach((inp) => {
+        card.querySelectorAll('.gf-choice-input').forEach((inp) => {
           inp.oninput = (e) => {
             q.choices[Number(inp.dataset.cidx)] = e.target.value;
-            saveCurrentDeck(true);
+            saveCurrentDeckDebounced();
           };
         });
         card.querySelectorAll('.choice-del').forEach((btn) => {
@@ -2480,315 +3101,267 @@
             render();
           };
         }
+
+        // ドラッグ＆ドロップ並び替え（iPadタッチ＆マウス両対応）
+        const dragHandle = card.querySelector('.gf-drag-handle');
+        dragHandle.addEventListener('pointerdown', (e) => startQuestionDrag(e, card, qIdx));
       });
     }
 
-    // =========================================================
-    // 10. プレビュー操作 ＆ プレビューからの直接編集モーダル
-    // =========================================================
-    function enterPreviewMode(targetScreen = 'start', questionIndex = 0) {
+    function startQuestionDrag(e, card, fromIdx) {
       const deck = getCurrentDeck();
-      if (!deck) return;
-      currentMode = 'preview';
-      if (targetScreen === 'question' && deck.questions.length > 0) {
-        startPlaySession(deck, true); // プレビュー確認時は指定番号にすぐ飛べるよう元の並び順でセット
-        playState.index = Math.min(questionIndex, playState.questions.length - 1);
-        playState.selectedIndex = null;
-      } else if (targetScreen === 'result') {
-        startPlaySession(deck, true);
-        playState.screen = 'result';
-      } else {
-        playState.screen = 'start';
-      }
-      render();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (!deck || deck.questions.length <= 1) return;
+      e.preventDefault();
+      if (document.activeElement) document.activeElement.blur();
+
+      const container = document.getElementById('questionsContainer');
+      const rect = card.getBoundingClientRect();
+      const offsetY = e.clientY - rect.top;
+
+      const placeholder = document.createElement('div');
+      placeholder.className = 'gf-drop-placeholder';
+      placeholder.style.height = rect.height + 'px';
+      container.insertBefore(placeholder, card);
+
+      card.classList.add('dragging');
+      card.style.position = 'fixed';
+      card.style.zIndex = '400';
+      card.style.width = rect.width + 'px';
+      card.style.left = rect.left + 'px';
+      card.style.top = rect.top + 'px';
+      card.style.margin = '0';
+      card.style.pointerEvents = 'none';
+
+      const onMove = (ev) => {
+        card.style.top = ev.clientY - offsetY + 'px';
+
+        // 画面端での自動スクロール
+        if (ev.clientY < 85) window.scrollBy(0, -10);
+        else if (ev.clientY > window.innerHeight - 85) window.scrollBy(0, 10);
+
+        const siblings = [...container.querySelectorAll('.gf-q-card:not(.dragging)')];
+        let inserted = false;
+        for (const sib of siblings) {
+          const sRect = sib.getBoundingClientRect();
+          if (ev.clientY < sRect.top + sRect.height / 2) {
+            container.insertBefore(placeholder, sib);
+            inserted = true;
+            break;
+          }
+        }
+        if (!inserted) container.appendChild(placeholder);
+      };
+
+      const onUp = async () => {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onUp);
+
+        // プレースホルダーの位置から移動先インデックスを算出
+        const children = [...container.children].filter((el) => el !== card);
+        const toIdx = children.indexOf(placeholder);
+
+        placeholder.remove();
+        card.classList.remove('dragging');
+        card.removeAttribute('style');
+
+        if (toIdx !== -1 && toIdx !== fromIdx) {
+          const [moved] = deck.questions.splice(fromIdx, 1);
+          deck.questions.splice(toIdx, 0, moved);
+          await saveCurrentDeck(true);
+          showToast(`問題 ${toIdx + 1} へ移動しました`);
+        }
+        render();
+      };
+
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
     }
 
-    document.getElementById('previewScreenSelect').onchange = (e) => {
-      const val = e.target.value;
-      if (val === 'start') {
-        enterPreviewMode('start');
-      } else if (val === 'result') {
-        enterPreviewMode('result');
-      } else if (val.startsWith('q_')) {
-        enterPreviewMode('question', Number(val.slice(2)));
-      }
-    };
-
-    document.getElementById('quickEditFromPreviewBtn').onclick = () => openQuickEditModal();
-
-    document.getElementById('jumpToListEditBtn').onclick = async () => {
-      let targetQuestionId = null;
-      if (playState.screen === 'question' && playState.questions[playState.index]) {
-        targetQuestionId = playState.questions[playState.index].id;
-      }
-      currentMode = 'edit';
-      await render();
-      if (targetQuestionId) {
-        const cardEl = document.getElementById(`q-card-${targetQuestionId}`);
-        if (cardEl) {
-          cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          cardEl.classList.add('highlight-flash');
-          setTimeout(() => cardEl.classList.remove('highlight-flash'), 1800);
-        }
-      }
-    };
-
-    async function openQuickEditModal() {
+    // =========================================================
+    // 11. デザイン・設定パレットモーダル（最大200%・共通正誤テキスト・色・音）
+    // =========================================================
+    function openDesignModal() {
       const deck = getCurrentDeck();
       if (!deck) return;
-      const overlay = document.getElementById('quickEditOverlay');
-      const body = document.getElementById('quickEditBody');
+      const overlay = document.getElementById('designModalOverlay');
+      const body = document.getElementById('designModalBody');
       overlay.classList.remove('hidden');
 
-      // スタート画面プレビュー中：タイトル・説明・カラー・文字サイズをその場で編集
-      if (playState.screen === 'start') {
-        body.innerHTML = `
-          <div class="modal-header">
-            <h3 class="modal-title">✏️ スタート画面・外観を編集</h3>
-            <button type="button" class="btn btn-soft btn-sm" id="closeQuickEditBtn">完了</button>
+      body.innerHTML = `
+        <div class="modal-header">
+          <h3 class="modal-title">🎨 デザイン・クイズ設定</h3>
+          <button type="button" class="btn btn-primary btn-sm" id="closeDesignModalBtn">完了</button>
+        </div>
+
+        <div style="display:grid;gap:18px;">
+          <!-- イメージカラー -->
+          <div>
+            <label class="field-label">クイズ全体のイメージカラー</label>
+            <div class="color-palette">
+              ${THEME_PRESETS.map(
+                (c) => `
+                <button type="button" class="color-swatch ${deck.themeColor.toLowerCase() === c.hex ? 'active' : ''}"
+                  style="background:${c.hex};" data-hex="${c.hex}" title="${c.name}"></button>
+              `
+              ).join('')}
+              <label class="color-custom-wrap">
+                <input type="color" id="customThemeColorInput" value="${escapeHtml(deck.themeColor)}" />
+                <span>自由選択</span>
+              </label>
+            </div>
           </div>
-          <div style="display:grid;gap:14px;">
-            <div>
-              <label class="field-label">クイズのタイトル</label>
-              <input type="text" id="qeDeckTitle" value="${escapeHtml(deck.title)}" />
+
+          <!-- 文字サイズ（80%〜200%） -->
+          <div style="padding-top:14px;border-top:1px solid var(--border);">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+              <label class="field-label" style="margin:0;">公開画面の文字サイズ（最大 200%）</label>
+              <button type="button" class="btn btn-soft btn-sm" id="resetFontScaleBtn" style="padding:4px 10px;font-size:0.76rem;">100%に戻す</button>
             </div>
-            <div>
-              <label class="field-label">説明文</label>
-              <textarea id="qeDeckDesc">${escapeHtml(deck.description || '')}</textarea>
-            </div>
-            <div>
-              <label class="field-label">イメージカラー</label>
-              <div class="color-palette">
-                ${THEME_PRESETS.map(
-                  (c) => `
-                  <button type="button" class="color-swatch qe-swatch ${deck.themeColor.toLowerCase() === c.hex ? 'active' : ''}"
-                    style="background:${c.hex};" data-hex="${c.hex}"></button>
-                `
-                ).join('')}
-                <label class="color-custom-wrap">
-                  <input type="color" id="qeCustomColor" value="${escapeHtml(deck.themeColor)}" />
-                  <span>自由選択</span>
-                </label>
+            <div class="font-control-list">
+              <div class="font-control-row">
+                <span style="font-size:0.88rem;font-weight:700;">問題文</span>
+                <div class="stepper">
+                  <button type="button" class="stepper-btn font-step" data-target="question" data-delta="-10">−</button>
+                  <span class="stepper-val" id="val-font-question">${deck.fontScale.question}%</span>
+                  <button type="button" class="stepper-btn font-step" data-target="question" data-delta="10">＋</button>
+                </div>
               </div>
-            </div>
-            <div>
-              <label class="field-label">文字サイズ（リアルタイム反映）</label>
-              <div class="font-control-list">
-                <div class="font-control-row">
-                  <span class="font-control-label">タイトル・解説等</span>
-                  <div class="stepper">
-                    <button type="button" class="stepper-btn qe-font-step" data-target="other" data-delta="-10">−</button>
-                    <span class="stepper-val" id="qe-font-other">${deck.fontScale.other}%</span>
-                    <button type="button" class="stepper-btn qe-font-step" data-target="other" data-delta="10">＋</button>
-                  </div>
+              <div class="font-control-row">
+                <span style="font-size:0.88rem;font-weight:700;">選択肢</span>
+                <div class="stepper">
+                  <button type="button" class="stepper-btn font-step" data-target="choice" data-delta="-10">−</button>
+                  <span class="stepper-val" id="val-font-choice">${deck.fontScale.choice}%</span>
+                  <button type="button" class="stepper-btn font-step" data-target="choice" data-delta="10">＋</button>
                 </div>
-                <div class="font-control-row">
-                  <span class="font-control-label">問題文</span>
-                  <div class="stepper">
-                    <button type="button" class="stepper-btn qe-font-step" data-target="question" data-delta="-10">−</button>
-                    <span class="stepper-val" id="qe-font-question">${deck.fontScale.question}%</span>
-                    <button type="button" class="stepper-btn qe-font-step" data-target="question" data-delta="10">＋</button>
-                  </div>
-                </div>
-                <div class="font-control-row">
-                  <span class="font-control-label">選択肢</span>
-                  <div class="stepper">
-                    <button type="button" class="stepper-btn qe-font-step" data-target="choice" data-delta="-10">−</button>
-                    <span class="stepper-val" id="qe-font-choice">${deck.fontScale.choice}%</span>
-                    <button type="button" class="stepper-btn qe-font-step" data-target="choice" data-delta="10">＋</button>
-                  </div>
+              </div>
+              <div class="font-control-row">
+                <span style="font-size:0.88rem;font-weight:700;">タイトル・解説・ポップアップ</span>
+                <div class="stepper">
+                  <button type="button" class="stepper-btn font-step" data-target="other" data-delta="-10">−</button>
+                  <span class="stepper-val" id="val-font-other">${deck.fontScale.other}%</span>
+                  <button type="button" class="stepper-btn font-step" data-target="other" data-delta="10">＋</button>
                 </div>
               </div>
             </div>
           </div>
-        `;
 
-        document.getElementById('closeQuickEditBtn').onclick = () => {
-          overlay.classList.add('hidden');
-          render();
-        };
-        document.getElementById('qeDeckTitle').oninput = (e) => {
-          deck.title = e.target.value;
-          saveCurrentDeck(true);
-          renderPlayView();
-          renderPreviewBar();
-        };
-        document.getElementById('qeDeckDesc').oninput = (e) => {
-          deck.description = e.target.value;
-          saveCurrentDeck(true);
-          renderPlayView();
-        };
-        body.querySelectorAll('.qe-swatch').forEach((sw) => {
-          sw.onclick = () => {
-            deck.themeColor = sw.dataset.hex;
-            saveCurrentDeck(true);
-            body.querySelectorAll('.qe-swatch').forEach((b) => b.classList.toggle('active', b === sw));
-          };
-        });
-        document.getElementById('qeCustomColor').oninput = (e) => {
-          deck.themeColor = e.target.value;
-          saveCurrentDeck(true);
-        };
-        body.querySelectorAll('.qe-font-step').forEach((btn) => {
-          btn.onclick = () => {
-            const t = btn.dataset.target;
-            const d = Number(btn.dataset.delta);
-            deck.fontScale[t] = Math.max(80, Math.min(160, (deck.fontScale[t] || 100) + d));
-            document.getElementById(`qe-font-${t}`).textContent = `${deck.fontScale[t]}%`;
-            saveCurrentDeck(true);
-          };
-        });
-        return;
-      }
-
-      // 問題画面プレビュー中：現在表示中の問題をその場で編集
-      if (playState.screen === 'question') {
-        const previewQ = playState.questions[playState.index];
-        const realIdx = deck.questions.findIndex((item) => item.id === previewQ?.id);
-        if (realIdx === -1) {
-          overlay.classList.add('hidden');
-          return;
-        }
-        const realQ = deck.questions[realIdx];
-
-        const renderQuestionQuickModal = () => {
-          body.innerHTML = `
-            <div class="modal-header">
-              <h3 class="modal-title">✏️ 問題 ${realIdx + 1} を編集</h3>
-              <button type="button" class="btn btn-primary btn-sm" id="closeQuickEditBtn">完了</button>
-            </div>
-            <div style="display:grid;gap:12px;">
+          <!-- 正誤ポップアップの共通初期テキスト -->
+          <div style="padding-top:14px;border-top:1px solid var(--border);display:grid;gap:10px;">
+            <label class="field-label" style="margin:0;">回答後ポップアップの共通テキスト（各問題で個別変更も可）</label>
+            <div class="gf-feedback-grid">
               <div>
-                <label class="field-label">問題文</label>
-                <textarea id="qeQText">${escapeHtml(realQ.text)}</textarea>
+                <label class="field-label">正解時の見出し</label>
+                <input type="text" class="gf-small-input" id="deckCorrectTitleInput" value="${escapeHtml(deck.correctTitle)}" placeholder="⭕ 正解！" />
               </div>
               <div>
-                <label class="field-label">選択肢（左ボタンで正解を指定）</label>
-                <div class="choice-list" style="margin:4px 0 8px;">
-                  ${realQ.choices
-                    .map(
-                      (c, cIdx) => `
-                    <div class="choice-row">
-                      <button type="button" class="correct-toggle qe-correct ${realQ.correctIndex === cIdx ? 'is-correct' : ''}" data-cidx="${cIdx}">
-                        ${realQ.correctIndex === cIdx ? '正解' : cIdx + 1}
-                      </button>
-                      <input type="text" class="qe-choice-input" data-cidx="${cIdx}" value="${escapeHtml(c)}" placeholder="選択肢 ${cIdx + 1}" />
-                      ${
-                        realQ.choices.length > 2
-                          ? `<button type="button" class="btn btn-soft btn-sm qe-choice-del" data-cidx="${cIdx}">✕</button>`
-                          : ''
-                      }
-                    </div>
-                  `
-                    )
-                    .join('')}
-                </div>
-                ${
-                  realQ.choices.length < 6
-                    ? `<button type="button" class="btn btn-soft btn-sm" id="qeAddChoiceBtn">＋ 選択肢を追加</button>`
-                    : ''
-                }
-              </div>
-              <div>
-                <label class="field-label">解説文</label>
-                <textarea id="qeQExp">${escapeHtml(realQ.explanation || '')}</textarea>
-              </div>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                <div class="font-control-row">
-                  <span class="font-control-label" style="font-size:0.8rem;">問題文字</span>
-                  <div class="stepper">
-                    <button type="button" class="stepper-btn qe-qfont" data-target="question" data-delta="-10">−</button>
-                    <span class="stepper-val" id="qe-qf-question">${deck.fontScale.question}%</span>
-                    <button type="button" class="stepper-btn qe-qfont" data-target="question" data-delta="10">＋</button>
-                  </div>
-                </div>
-                <div class="font-control-row">
-                  <span class="font-control-label" style="font-size:0.8rem;">選択文字</span>
-                  <div class="stepper">
-                    <button type="button" class="stepper-btn qe-qfont" data-target="choice" data-delta="-10">−</button>
-                    <span class="stepper-val" id="qe-qf-choice">${deck.fontScale.choice}%</span>
-                    <button type="button" class="stepper-btn qe-qfont" data-target="choice" data-delta="10">＋</button>
-                  </div>
-                </div>
+                <label class="field-label">不正解時の見出し</label>
+                <input type="text" class="gf-small-input" id="deckWrongTitleInput" value="${escapeHtml(deck.wrongTitle)}" placeholder="❌ ざんねん！" />
               </div>
             </div>
-          `;
+            <div>
+              <label class="field-label">不正解時の共通メッセージ枠（空欄なら非表示）</label>
+              <textarea class="gf-small-input" id="deckWrongMsgInput" rows="2" placeholder="例：もう一度よく考えて挑戦してみよう！">${escapeHtml(deck.wrongMessage || '')}</textarea>
+            </div>
+          </div>
 
-          const syncPreviewQuestion = () => {
-            Object.assign(playState.questions[playState.index], JSON.parse(JSON.stringify(realQ)));
-            saveCurrentDeck(true);
-            renderPlayView();
-            renderPreviewBar();
-          };
+          <!-- シャッフル ＆ 効果音 -->
+          <div style="padding-top:14px;border-top:1px solid var(--border);display:grid;gap:8px;">
+            <label class="field-label" style="margin:0;">出題と効果音</label>
+            <label class="switch-row">
+              <span>🔀 出題順をシャッフルする</span>
+              <input type="checkbox" id="deckShuffleToggle" ${deck.shuffle ? 'checked' : ''} />
+            </label>
+            <label class="switch-row">
+              <span>🔊 正誤の効果音（ピンポン/ブブー）</span>
+              <input type="checkbox" id="deckSoundToggle" ${deck.sound !== false ? 'checked' : ''} />
+            </label>
+          </div>
 
-          document.getElementById('closeQuickEditBtn').onclick = () => {
-            overlay.classList.add('hidden');
-            render();
-          };
-          document.getElementById('qeQText').oninput = (e) => {
-            realQ.text = e.target.value;
-            syncPreviewQuestion();
-          };
-          document.getElementById('qeQExp').oninput = (e) => {
-            realQ.explanation = e.target.value;
-            syncPreviewQuestion();
-          };
-          body.querySelectorAll('.qe-choice-input').forEach((inp) => {
-            inp.oninput = (e) => {
-              realQ.choices[Number(inp.dataset.cidx)] = e.target.value;
-              syncPreviewQuestion();
-            };
-          });
-          body.querySelectorAll('.qe-correct').forEach((btn) => {
-            btn.onclick = () => {
-              realQ.correctIndex = Number(btn.dataset.cidx);
-              syncPreviewQuestion();
-              renderQuestionQuickModal();
-            };
-          });
-          body.querySelectorAll('.qe-choice-del').forEach((btn) => {
-            btn.onclick = () => {
-              const cIdx = Number(btn.dataset.cidx);
-              realQ.choices.splice(cIdx, 1);
-              if (realQ.correctIndex >= realQ.choices.length) realQ.correctIndex = 0;
-              else if (realQ.correctIndex > cIdx) realQ.correctIndex--;
-              syncPreviewQuestion();
-              renderQuestionQuickModal();
-            };
-          });
-          const addBtn = document.getElementById('qeAddChoiceBtn');
-          if (addBtn) {
-            addBtn.onclick = () => {
-              realQ.choices.push('');
-              syncPreviewQuestion();
-              renderQuestionQuickModal();
-            };
-          }
-          body.querySelectorAll('.qe-qfont').forEach((btn) => {
-            btn.onclick = () => {
-              const t = btn.dataset.target;
-              const d = Number(btn.dataset.delta);
-              deck.fontScale[t] = Math.max(80, Math.min(160, (deck.fontScale[t] || 100) + d));
-              document.getElementById(`qe-qf-${t}`).textContent = `${deck.fontScale[t]}%`;
-              saveCurrentDeck(true);
-            };
-          });
+          <!-- バックアップ -->
+          <div style="padding-top:14px;border-top:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-soft btn-sm" id="exportDeckBtn">📤 バックアップ書き出し (JSON)</button>
+            <button type="button" class="btn btn-soft btn-sm" id="importDeckBtn">📥 バックアップ読み込み</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('closeDesignModalBtn').onclick = () => {
+        overlay.classList.add('hidden');
+        render();
+      };
+
+      body.querySelectorAll('.color-swatch').forEach((sw) => {
+        sw.onclick = () => {
+          deck.themeColor = sw.dataset.hex;
+          saveCurrentDeck(true);
+          body.querySelectorAll('.color-swatch').forEach((b) => b.classList.toggle('active', b === sw));
+          document.getElementById('customThemeColorInput').value = deck.themeColor;
         };
+      });
 
-        renderQuestionQuickModal();
-      }
+      document.getElementById('customThemeColorInput').oninput = (e) => {
+        deck.themeColor = e.target.value;
+        saveCurrentDeck(true);
+        body.querySelectorAll('.color-swatch').forEach((b) => {
+          b.classList.toggle('active', b.dataset.hex === deck.themeColor.toLowerCase());
+        });
+      };
+
+      body.querySelectorAll('.font-step').forEach((btn) => {
+        btn.onclick = () => {
+          const t = btn.dataset.target;
+          const d = Number(btn.dataset.delta);
+          deck.fontScale[t] = clampScale((deck.fontScale[t] || 100) + d, 80, 200);
+          document.getElementById(`val-font-${t}`).textContent = `${deck.fontScale[t]}%`;
+          saveCurrentDeck(true);
+        };
+      });
+
+      document.getElementById('resetFontScaleBtn').onclick = () => {
+        deck.fontScale = { question: 100, choice: 100, other: 100 };
+        ['question', 'choice', 'other'].forEach((t) => {
+          document.getElementById(`val-font-${t}`).textContent = '100%';
+        });
+        saveCurrentDeck(true);
+      };
+
+      document.getElementById('deckCorrectTitleInput').oninput = (e) => {
+        deck.correctTitle = e.target.value;
+        saveCurrentDeckDebounced();
+      };
+      document.getElementById('deckWrongTitleInput').oninput = (e) => {
+        deck.wrongTitle = e.target.value;
+        saveCurrentDeckDebounced();
+      };
+      document.getElementById('deckWrongMsgInput').oninput = (e) => {
+        deck.wrongMessage = e.target.value;
+        saveCurrentDeckDebounced();
+      };
+
+      document.getElementById('deckShuffleToggle').onchange = (e) => {
+        deck.shuffle = e.target.checked;
+        saveCurrentDeck(true);
+      };
+      document.getElementById('deckSoundToggle').onchange = (e) => {
+        deck.sound = e.target.checked;
+        saveCurrentDeck(true);
+      };
+
+      document.getElementById('exportDeckBtn').onclick = () => exportDeckWithMedia(deck);
+      document.getElementById('importDeckBtn').onclick = () => document.getElementById('importFileInput').click();
     }
 
-    document.getElementById('quickEditOverlay').addEventListener('click', (e) => {
-      if (e.target.id === 'quickEditOverlay') {
-        document.getElementById('quickEditOverlay').classList.add('hidden');
+    document.getElementById('designModalOverlay').addEventListener('click', (e) => {
+      if (e.target.id === 'designModalOverlay') {
+        document.getElementById('designModalOverlay').classList.add('hidden');
         render();
       }
     });
 
     // =========================================================
-    // 11. アプリ設定モーダル（上部バーの「⚙️ アプリ設定」ボタン）
+    // 12. アプリ設定モーダル（上部バーの歯車＋「アプリ設定」）
     // =========================================================
     async function getStorageSummaryText() {
       try {
@@ -2840,16 +3413,16 @@
           <div style="padding-top:14px;border-top:1px solid var(--border);">
             <label class="field-label">編集画面に入る4桁の暗証番号（現在: ${escapeHtml(appSettings.pin)}）</label>
             <div style="display:flex;gap:8px;margin-top:8px;align-items:center;">
-              <input type="text" id="newPinInput" inputmode="numeric" maxlength="4" pattern="\\d{4}"
+              <input type="text" id="newPinInput" class="gf-small-input" inputmode="numeric" maxlength="4" pattern="\\d{4}"
                 value="${escapeHtml(appSettings.pin)}" placeholder="例: 1234"
                 style="max-width:140px;letter-spacing:0.22em;font-weight:800;text-align:center;" />
               <button type="button" class="btn btn-primary btn-sm" id="savePinBtn">暗証番号を保存</button>
             </div>
           </div>
 
-          <div style="padding-top:14px;border-top:1px solid var(--border);font-size:0.84rem;color:var(--text-muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-            <span>💾 ストレージ使用量: ${storageText}</span>
-            <span>検知画面: ${viewportInfo.width} × ${viewportInfo.height}px</span>
+          <div style="padding-top:14px;border-top:1px solid var(--border);font-size:0.82rem;color:var(--text-muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <span>💾 使用容量: ${storageText}</span>
+            <span>画面検知: ${viewportInfo.width} × ${viewportInfo.height}px</span>
           </div>
         </div>
       `;
@@ -2895,8 +3468,33 @@
     });
 
     // =========================================================
-    // 12. バックアップ JSON 書き出し / 読み込み
+    // 13. プレビュー遷移 ＆ JSONバックアップ入出力
     // =========================================================
+    function enterPreviewMode(targetScreen = 'start', questionIndex = 0) {
+      const deck = getCurrentDeck();
+      if (!deck) return;
+      currentMode = 'preview';
+      if (targetScreen === 'question' && deck.questions.length > 0) {
+        startPlaySession(deck, true);
+        playState.index = Math.min(questionIndex, playState.questions.length - 1);
+        playState.selectedIndex = null;
+      } else if (targetScreen === 'result') {
+        startPlaySession(deck, true);
+        playState.screen = 'result';
+      } else {
+        playState.screen = 'start';
+      }
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.getElementById('previewScreenSelect').onchange = (e) => {
+      const val = e.target.value;
+      if (val === 'start') enterPreviewMode('start');
+      else if (val === 'result') enterPreviewMode('result');
+      else if (val.startsWith('q_')) enterPreviewMode('question', Number(val.slice(2)));
+    };
+
     function blobToBase64(blob) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -2909,9 +3507,7 @@
     async function base64ToBlob(dataUrl, fallbackMime) {
       const res = await fetch(dataUrl);
       const blob = await res.blob();
-      if (!blob.type && fallbackMime) {
-        return new Blob([blob], { type: fallbackMime });
-      }
+      if (!blob.type && fallbackMime) return new Blob([blob], { type: fallbackMime });
       return blob;
     }
 
@@ -2937,7 +3533,7 @@
           }
         }
         const payload = {
-          version: 2,
+          version: 3,
           exportedAt: new Date().toISOString(),
           deck,
           media: mediaBundle
@@ -2955,7 +3551,7 @@
         showToast('バックアップを書き出しました');
       } catch (err) {
         console.error(err);
-        alert('書き出しに失敗しました。動画サイズが大きすぎる場合は分割をお試しください。');
+        alert('書き出しに失敗しました。');
       }
     }
 
@@ -3001,6 +3597,7 @@
         decks.push(importedDeck);
         currentDeckId = importedDeck.id;
         playState.screen = 'start';
+        document.getElementById('designModalOverlay').classList.add('hidden');
         showToast('クイズを読み込みました');
         render();
       } catch (err) {
@@ -3010,8 +3607,9 @@
     };
 
     // =========================================================
-    // 13. ヘッダー操作 ＆ 初期化
+    // 14. ヘッダーボタン ＆ 初期化
     // =========================================================
+    document.getElementById('openDesignModalBtn').onclick = () => openDesignModal();
     document.getElementById('openAppSettingsBtn').onclick = () => openAppSettingsModal();
 
     document.getElementById('togglePreviewBtn').onclick = () => {
@@ -3023,10 +3621,11 @@
       }
     };
 
-    document.getElementById('exitToPublicBtn').onclick = () => {
+    document.getElementById('exitToPublicBtn').onclick = async () => {
+      await saveCurrentDeck(true);
       currentMode = 'play';
       playState.screen = 'start';
-      showToast('公開画面に戻りました');
+      showToast('公開画面に切り替えました');
       render();
     };
 
@@ -3041,17 +3640,12 @@
         id: uid('deck'),
         title: '新しいクイズ',
         description: '',
-        themeColor: '#2563eb',
-        shuffle: false,
-        sound: true,
-        fontScale: { question: 100, choice: 100, other: 100 },
         questions: [
           {
             id: uid('q'),
             text: '',
             choices: ['', '', '', ''],
-            correctIndex: 0,
-            explanation: ''
+            correctIndex: 0
           }
         ]
       });

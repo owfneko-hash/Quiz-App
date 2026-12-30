@@ -7,26 +7,41 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="オフラインクイズ" />
-  <meta name="theme-color" content="#2563eb" />
+  <meta name="theme-color" content="#2563eb" id="metaThemeColor" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <style>
     :root {
+      /* 自動検知で更新される画面サイズ変数 */
+      --app-height: 100dvh;
+      --ui-scale: 1;
+      --container-max: 960px;
+      --media-max-h: 340px;
+      --page-pad: 16px;
+
+      /* クイズごとのテーマカラー変数（JSで動的更新） */
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: rgba(37, 99, 235, 0.1);
+      --primary-border: rgba(37, 99, 235, 0.28);
       --bg: #f1f5f9;
+
+      /* クイズごとの文字サイズ倍率 */
+      --scale-question: 1;
+      --scale-choice: 1;
+      --scale-other: 1;
+
       --surface: #ffffff;
       --surface-soft: #f8fafc;
       --text: #0f172a;
       --text-muted: #64748b;
       --border: #e2e8f0;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --primary-soft: #eff6ff;
       --success: #16a34a;
       --success-soft: #f0fdf4;
       --danger: #dc2626;
       --danger-soft: #fef2f2;
-      --radius: 16px;
-      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --radius: 18px;
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
     }
 
     * {
@@ -34,16 +49,23 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    html {
+      font-size: calc(16px * var(--ui-scale));
+    }
+
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
       background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
-      padding-bottom: env(safe-area-inset-bottom, 24px);
+      min-height: var(--app-height);
+      display: flex;
+      flex-direction: column;
+      padding-bottom: env(safe-area-inset-bottom, 16px);
+      transition: background-color 0.2s ease;
     }
 
-    /* Header */
+    /* ==================== Header ==================== */
     .app-header {
       position: sticky;
       top: 0;
@@ -52,17 +74,18 @@
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      padding: calc(env(safe-area-inset-top, 0px) + 10px) 16px 10px;
+      padding: calc(env(safe-area-inset-top, 0px) + 8px) var(--page-pad) 8px;
     }
 
     .header-inner {
-      max-width: 960px;
+      max-width: var(--container-max);
       margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       min-height: 44px;
+      flex-wrap: wrap;
     }
 
     .brand {
@@ -70,8 +93,15 @@
       align-items: center;
       gap: 10px;
       font-weight: 800;
-      font-size: 1.15rem;
+      font-size: 1.05rem;
       color: var(--text);
+      min-width: 0;
+    }
+
+    .brand-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     /* 左上の隠し長押しアイコン */
@@ -79,7 +109,7 @@
       position: relative;
       width: 40px;
       height: 40px;
-      padding: 2px;
+      padding: 3px;
       border: none;
       background: transparent;
       border-radius: 12px;
@@ -140,39 +170,102 @@
       stroke-dashoffset: 113.1;
     }
 
-    .offline-pill {
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      flex-shrink: 0;
+    }
+
+    .status-dot.ready {
+      background: var(--success);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .gear-icon {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+
+    /* ==================== Preview Control Bar ==================== */
+    .preview-bar {
+      background: #0f172a;
+      color: #fff;
+      padding: 8px var(--page-pad);
+      position: sticky;
+      top: calc(env(safe-area-inset-top, 0px) + 61px);
+      z-index: 95;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+    }
+
+    .preview-bar-inner {
+      max-width: var(--container-max);
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .preview-badge {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-    }
-
-    .offline-pill.ready {
-      background: var(--success-soft);
-      border-color: #bbf7d0;
-      color: var(--success);
-    }
-
-    .edit-badge {
-      font-size: 0.78rem;
+      gap: 6px;
+      font-size: 0.82rem;
       font-weight: 800;
-      padding: 4px 10px;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 5px 10px;
       border-radius: 999px;
-      background: var(--primary-soft);
-      color: var(--primary);
+      color: #38bdf8;
     }
 
-    /* Main Container */
+    .preview-nav-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .preview-select {
+      width: auto;
+      min-width: 150px;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
+
+    .preview-select option {
+      color: #0f172a;
+      background: #fff;
+    }
+
+    /* ==================== Layout & Common UI ==================== */
     .container {
-      max-width: 960px;
-      margin: 20px auto;
-      padding: 0 16px 40px;
+      width: 100%;
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: var(--page-pad);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body[data-mode="play"] .container,
+    body[data-mode="preview"] .container {
+      justify-content: center;
     }
 
     .card {
@@ -180,8 +273,9 @@
       border-radius: var(--radius);
       border: 1px solid var(--border);
       box-shadow: var(--shadow);
-      padding: 20px;
+      padding: clamp(16px, 2.5vw, 28px);
       margin-bottom: 16px;
+      position: relative;
     }
 
     .btn {
@@ -191,16 +285,17 @@
       gap: 6px;
       border: 1px solid transparent;
       border-radius: 12px;
-      padding: 11px 18px;
-      font-size: 0.95rem;
+      padding: 10px 16px;
+      font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.08s ease, background 0.15s ease;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
       font-family: inherit;
+      white-space: nowrap;
     }
 
     .btn:active {
-      transform: scale(0.98);
+      transform: scale(0.97);
     }
 
     .btn-primary {
@@ -218,89 +313,103 @@
       color: var(--text);
     }
 
+    .btn-accent-soft {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+      color: var(--primary);
+    }
+
     .btn-danger {
       background: var(--danger-soft);
       border-color: #fecaca;
       color: var(--danger);
     }
 
+    .btn-dark-bar {
+      background: #38bdf8;
+      color: #0f172a;
+      padding: 6px 12px;
+      font-size: 0.84rem;
+      border-radius: 9px;
+    }
+
+    .btn-dark-outline {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.24);
+      color: #fff;
+      padding: 6px 12px;
+      font-size: 0.84rem;
+      border-radius: 9px;
+    }
+
     .btn-sm {
       padding: 7px 12px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       border-radius: 9px;
     }
 
     .btn-lg {
-      padding: 15px 28px;
-      font-size: 1.1rem;
+      padding: 15px 32px;
+      font-size: calc(1.08rem * var(--scale-other));
       border-radius: 14px;
     }
 
-    /* Quiz Set Selector Bar */
-    .deck-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
-
-    .deck-select-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex: 1;
-      min-width: 220px;
-    }
-
-    select, input[type="text"], input[type="password"], textarea {
+    select, input[type="text"], textarea {
       font-family: inherit;
-      font-size: 1rem;
+      font-size: 0.96rem;
       color: var(--text);
       background: var(--surface);
       border: 1.5px solid var(--border);
       border-radius: 12px;
-      padding: 10px 14px;
+      padding: 10px 13px;
       width: 100%;
       transition: border-color 0.15s ease;
     }
 
-    select:focus, input[type="text"]:focus, input[type="password"]:focus, textarea:focus {
+    select:focus, input[type="text"]:focus, textarea:focus {
       outline: none;
       border-color: var(--primary);
     }
 
     textarea {
       resize: vertical;
-      min-height: 76px;
+      min-height: 70px;
     }
 
     label.field-label {
       display: block;
-      font-size: 0.85rem;
+      font-size: 0.83rem;
       font-weight: 700;
       color: var(--text-muted);
       margin-bottom: 6px;
     }
 
-    /* Admin Settings Box in Edit Mode */
-    details.settings-accordion summary {
-      cursor: pointer;
-      font-weight: 800;
-      font-size: 0.95rem;
-      color: var(--primary);
-      list-style: none;
+    .deck-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
     }
 
-    details.settings-accordion summary::-webkit-details-marker {
-      display: none;
+    .deck-select-group {
+      flex: 1;
+      min-width: 210px;
     }
 
-    .settings-grid {
+    /* ==================== Edit / Quiz Settings ==================== */
+    .section-heading {
+      font-size: 1rem;
+      font-weight: 800;
+      margin: 0 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+    }
+
+    .settings-two-col {
       display: grid;
       grid-template-columns: 1fr;
       gap: 16px;
@@ -309,59 +418,135 @@
       border-top: 1px solid var(--border);
     }
 
-    @media (min-width: 640px) {
-      .settings-grid {
+    @media (min-width: 700px) {
+      .settings-two-col {
         grid-template-columns: 1fr 1fr;
       }
     }
 
-    .icon-setting-preview {
-      width: 52px;
-      height: 52px;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1.5px solid var(--border);
-      background: var(--primary);
-      color: #fff;
-      display: grid;
-      place-items: center;
-      font-weight: 900;
-      flex-shrink: 0;
-    }
-
-    .icon-setting-preview img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    /* Editor Specific */
-    .editor-meta-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
-
-    .editor-toolbar {
+    .switch-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
+      padding: 10px 13px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
     }
 
-    .storage-info {
-      font-size: 0.82rem;
-      color: var(--text-muted);
+    .switch-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Color Swatches */
+    .color-palette {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
       flex-wrap: wrap;
     }
 
+    .color-swatch {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      position: relative;
+    }
+
+    .color-swatch.active {
+      transform: scale(1.12);
+      border-color: #fff;
+      box-shadow: 0 0 0 2.5px var(--text);
+    }
+
+    .color-custom-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px 4px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .color-custom-wrap input[type="color"] {
+      width: 24px;
+      height: 24px;
+      border: none;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    /* Font Size Controls */
+    .font-control-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .font-control-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+
+    .font-control-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stepper-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      color: var(--text);
+      display: grid;
+      place-items: center;
+    }
+
+    .stepper-btn:active {
+      background: var(--primary-soft);
+    }
+
+    .stepper-val {
+      min-width: 48px;
+      text-align: center;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    /* Question Editor Cards */
     .question-card {
       border: 1.5px solid var(--border);
       border-radius: var(--radius);
@@ -369,6 +554,12 @@
       padding: 18px;
       margin-bottom: 16px;
       box-shadow: var(--shadow);
+      scroll-margin-top: 84px;
+    }
+
+    .question-card.highlight-flash {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px var(--primary-soft);
     }
 
     .q-card-header {
@@ -386,7 +577,7 @@
       font-weight: 800;
       padding: 5px 12px;
       border-radius: 999px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
 
     .q-actions {
@@ -397,7 +588,7 @@
 
     .media-box {
       margin: 12px 0;
-      padding: 14px;
+      padding: 12px;
       border: 1.5px dashed #cbd5e1;
       border-radius: 12px;
       background: var(--surface-soft);
@@ -412,35 +603,35 @@
     }
 
     .media-preview {
-      margin-top: 12px;
+      margin-top: 10px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .media-preview img {
       max-width: 100%;
-      max-height: 320px;
-      border-radius: 12px;
+      max-height: 240px;
+      border-radius: 10px;
       object-fit: contain;
       background: #0f172a;
     }
 
     .media-preview video {
       width: 100%;
-      max-height: 360px;
-      border-radius: 12px;
+      max-height: 260px;
+      border-radius: 10px;
       background: #000;
     }
 
     .media-preview audio {
       width: 100%;
-      max-width: 480px;
+      max-width: 460px;
     }
 
     .media-meta {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--text-muted);
     }
 
@@ -448,7 +639,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      margin: 12px 0;
+      margin: 10px 0;
     }
 
     .choice-row {
@@ -460,13 +651,13 @@
     .correct-toggle {
       flex-shrink: 0;
       width: 44px;
-      height: 44px;
-      border-radius: 12px;
+      height: 42px;
+      border-radius: 11px;
       border: 2px solid var(--border);
       background: var(--surface);
       color: var(--text-muted);
       font-weight: 800;
-      font-size: 0.9rem;
+      font-size: 0.86rem;
       cursor: pointer;
       display: grid;
       place-items: center;
@@ -478,61 +669,54 @@
       color: #fff;
     }
 
-    /* Play Mode */
+    /* ==================== Play & Preview Screen ==================== */
+    .play-card {
+      margin-bottom: 0;
+      border-top: 5px solid var(--primary);
+    }
+
     .play-start-card {
       text-align: center;
-      padding: 40px 24px;
+      padding: clamp(28px, 5vh, 52px) clamp(18px, 4vw, 36px);
+    }
+
+    .play-count-pill {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      font-weight: 800;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: calc(0.92rem * var(--scale-other));
+      margin-bottom: 16px;
     }
 
     .play-title {
-      font-size: 1.8rem;
-      font-weight: 800;
-      margin: 0 0 10px;
+      font-size: calc(1.85rem * var(--scale-other));
+      font-weight: 900;
+      margin: 0 0 12px;
+      line-height: 1.35;
+      color: var(--text);
     }
 
     .play-desc {
       color: var(--text-muted);
-      font-size: 1.05rem;
-      margin: 0 0 24px;
+      font-size: calc(1.05rem * var(--scale-other));
+      line-height: 1.6;
+      margin: 0 auto 28px;
+      max-width: 680px;
       white-space: pre-wrap;
     }
 
-    .play-options {
-      display: flex;
-      justify-content: center;
-      gap: 16px;
-      flex-wrap: wrap;
-      margin-bottom: 26px;
-    }
-
-    .toggle-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      padding: 10px 16px;
-      border-radius: 12px;
-      font-weight: 700;
-      font-size: 0.95rem;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .toggle-pill input {
-      width: 18px;
-      height: 18px;
-      accent-color: var(--primary);
-    }
-
     .progress-wrap {
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .progress-text {
       display: flex;
       justify-content: space-between;
-      font-size: 0.9rem;
+      font-size: calc(0.88rem * var(--scale-other));
       font-weight: 700;
       color: var(--text-muted);
       margin-bottom: 6px;
@@ -553,7 +737,7 @@
     }
 
     .play-question-text {
-      font-size: 1.35rem;
+      font-size: calc(1.35rem * var(--scale-question));
       font-weight: 800;
       line-height: 1.5;
       margin: 0 0 18px;
@@ -561,14 +745,14 @@
     }
 
     .play-media-wrap {
-      margin: 0 0 20px;
+      margin: 0 0 18px;
       display: flex;
       justify-content: center;
     }
 
     .play-media-wrap img {
       max-width: 100%;
-      max-height: 400px;
+      max-height: var(--media-max-h);
       border-radius: 14px;
       object-fit: contain;
       background: #0f172a;
@@ -576,7 +760,7 @@
 
     .play-media-wrap video {
       width: 100%;
-      max-height: 420px;
+      max-height: var(--media-max-h);
       border-radius: 14px;
       background: #000;
     }
@@ -592,26 +776,25 @@
       gap: 12px;
     }
 
-    @media (min-width: 680px) {
-      .play-choices.two-col {
-        grid-template-columns: 1fr 1fr;
-      }
+    body[data-choice-cols="2"] .play-choices.can-two-col {
+      grid-template-columns: 1fr 1fr;
     }
 
     .play-choice-btn {
       text-align: left;
-      padding: 18px 20px;
+      padding: 16px 18px;
       border-radius: 14px;
       border: 2px solid var(--border);
       background: var(--surface);
-      font-size: 1.1rem;
+      font-size: calc(1.08rem * var(--scale-choice));
       font-weight: 700;
+      line-height: 1.4;
       color: var(--text);
       cursor: pointer;
       display: flex;
       align-items: center;
       gap: 12px;
-      transition: all 0.15s ease;
+      transition: all 0.14s ease;
       font-family: inherit;
     }
 
@@ -641,8 +824,8 @@
       width: 32px;
       height: 32px;
       border-radius: 9px;
-      background: var(--bg);
-      color: var(--text-muted);
+      background: var(--primary-soft);
+      color: var(--primary);
       display: grid;
       place-items: center;
       font-size: 0.9rem;
@@ -660,7 +843,7 @@
     }
 
     .feedback-box {
-      margin-top: 20px;
+      margin-top: 18px;
       padding: 18px;
       border-radius: 14px;
       border: 1.5px solid var(--border);
@@ -678,19 +861,20 @@
     }
 
     .feedback-title {
-      font-size: 1.2rem;
+      font-size: calc(1.18rem * var(--scale-other));
       font-weight: 800;
       margin: 0 0 8px;
     }
 
     .feedback-exp {
+      font-size: calc(1rem * var(--scale-other));
       margin: 0 0 12px;
       line-height: 1.6;
       white-space: pre-wrap;
     }
 
     .result-score {
-      font-size: 3rem;
+      font-size: calc(3rem * var(--scale-other));
       font-weight: 900;
       color: var(--primary);
       margin: 10px 0;
@@ -703,9 +887,34 @@
       border: 1px solid var(--border);
       background: var(--surface-soft);
       margin-bottom: 10px;
+      font-size: calc(0.95rem * var(--scale-other));
     }
 
-    /* 4-Digit PIN Modal Popup */
+    /* Preview floating quick-edit chip */
+    .preview-quick-chip {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 10;
+      background: rgba(15, 23, 42, 0.85);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .preview-quick-chip:active {
+      transform: scale(0.96);
+    }
+
+    /* ==================== Modals (PIN / App Settings / Quick Edit) ==================== */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -716,8 +925,40 @@
       display: grid;
       place-items: center;
       padding: 16px;
+      overflow-y: auto;
     }
 
+    .modal-card {
+      width: 100%;
+      max-width: 540px;
+      max-height: calc(var(--app-height) - 32px);
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* PIN Modal */
     .pin-modal {
       width: 100%;
       max-width: 340px;
@@ -728,23 +969,11 @@
       text-align: center;
     }
 
-    .pin-modal-title {
-      font-size: 1.15rem;
-      font-weight: 800;
-      margin: 0 0 6px;
-    }
-
-    .pin-modal-sub {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      margin: 0 0 18px;
-    }
-
     .pin-dots {
       display: flex;
       justify-content: center;
       gap: 16px;
-      margin-bottom: 12px;
+      margin: 16px 0 10px;
     }
 
     .pin-dot {
@@ -772,7 +1001,7 @@
       font-size: 0.84rem;
       font-weight: 700;
       color: var(--danger);
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .pin-keypad {
@@ -782,29 +1011,47 @@
     }
 
     .pin-key {
-      height: 56px;
+      height: 54px;
       border-radius: 14px;
       border: 1px solid var(--border);
       background: var(--surface-soft);
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       font-weight: 800;
       color: var(--text);
       cursor: pointer;
       user-select: none;
       -webkit-user-select: none;
       font-family: inherit;
-      transition: background 0.1s ease, transform 0.08s ease;
     }
 
     .pin-key:active {
       background: var(--primary-soft);
       border-color: var(--primary);
-      transform: scale(0.96);
     }
 
     .pin-key.sub-key {
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       color: var(--text-muted);
+    }
+
+    .icon-setting-preview {
+      width: 54px;
+      height: 54px;
+      border-radius: 13px;
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .icon-setting-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
 
     @keyframes shake {
@@ -824,11 +1071,11 @@
       transform: translateX(-50%) translateY(80px);
       background: #0f172a;
       color: #fff;
-      padding: 12px 20px;
+      padding: 11px 20px;
       border-radius: 999px;
       font-weight: 700;
-      font-size: 0.9rem;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      font-size: 0.88rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
       transition: transform 0.25s ease;
       z-index: 999;
       pointer-events: none;
@@ -843,12 +1090,13 @@
     }
   </style>
 </head>
-<body>
+<body data-mode="play" data-choice-cols="2">
+  <!-- ==================== 上部ヘッダーバー ==================== -->
   <header class="app-header">
     <div class="header-inner">
       <div class="brand">
-        <!-- 左上の指定アイコン（3秒長押しで暗証番号ポップアップ） -->
-        <button id="secretIconBtn" class="secret-icon-btn" aria-label="アプリアイコン">
+        <!-- 左上の指定アイコン（公開画面で3秒長押し → 4桁暗証番号ポップアップ） -->
+        <button id="secretIconBtn" class="secret-icon-btn" aria-label="アイコン">
           <svg class="hold-ring" id="holdRing" viewBox="0 0 40 40">
             <circle id="holdRingCircle" cx="20" cy="20" r="18"></circle>
           </svg>
@@ -856,41 +1104,64 @@
             <img src="./apple-touch-icon.png" alt="" onerror="this.remove(); document.getElementById('headerIconBox').textContent='?';" />
           </div>
         </button>
-        <span>オフラインクイズ</span>
-        <span id="offlineStatus" class="offline-pill">確認中...</span>
-        <span id="editModeBadge" class="edit-badge hidden">編集モード</span>
+        <span class="brand-title" id="headerTitleText">オフラインクイズ</span>
+        <span id="offlineDot" class="status-dot" title="オフライン動作状態"></span>
       </div>
 
-      <div>
-        <!-- 編集画面にいるときだけ表示する「公開画面へ戻る」ボタン -->
-        <button id="exitEditBtn" class="btn btn-primary btn-sm hidden">あそぶ画面へ戻る</button>
+      <!-- 設定・プレビュー時のみ表示される上部操作バー -->
+      <div class="header-actions hidden" id="adminHeaderActions">
+        <!-- 歯車アイコンと「アプリ設定」のみ表示 -->
+        <button type="button" id="openAppSettingsBtn" class="btn btn-soft btn-sm">
+          <svg class="gear-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>アプリ設定</span>
+        </button>
+        <button type="button" id="togglePreviewBtn" class="btn btn-accent-soft btn-sm">プレビュー</button>
+        <button type="button" id="exitToPublicBtn" class="btn btn-primary btn-sm">公開画面へ</button>
       </div>
     </div>
   </header>
 
+  <!-- ==================== プレビュー専用コントロールバー ==================== -->
+  <div id="previewBar" class="preview-bar hidden">
+    <div class="preview-bar-inner">
+      <div class="preview-nav-group">
+        <span class="preview-badge">👁️ プレビュー中</span>
+        <select id="previewScreenSelect" class="preview-select" aria-label="プレビュー画面切替"></select>
+      </div>
+      <div class="preview-nav-group">
+        <button type="button" id="quickEditFromPreviewBtn" class="btn btn-dark-bar">✏️ この画面を編集</button>
+        <button type="button" id="jumpToListEditBtn" class="btn btn-dark-outline">設定・一覧へ戻る</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== メインコンテンツ ==================== -->
   <main class="container">
-    <div class="deck-bar">
+    <div class="deck-bar" id="deckBar">
       <div class="deck-select-group">
         <select id="deckSelect" aria-label="クイズ集を選択"></select>
       </div>
       <div id="deckEditButtons" class="hidden" style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn btn-soft btn-sm" id="newDeckBtn">＋ 新しいクイズ</button>
-        <button class="btn btn-danger btn-sm" id="deleteDeckBtn">このクイズを削除</button>
+        <button type="button" class="btn btn-soft btn-sm" id="newDeckBtn">＋ 新しいクイズ</button>
+        <button type="button" class="btn btn-danger btn-sm" id="deleteDeckBtn">削除</button>
       </div>
     </div>
 
-    <!-- 公開（あそぶ）画面 -->
+    <!-- 公開画面 & プレビュー表示領域 -->
     <section id="playView"></section>
 
-    <!-- 編集（つくる）画面 -->
+    <!-- 設定・問題編集画面 -->
     <section id="editView" class="hidden"></section>
   </main>
 
-  <!-- 4桁暗証番号ポップアップ -->
+  <!-- ==================== 4桁暗証番号ポップアップ ==================== -->
   <div id="pinModalOverlay" class="modal-overlay hidden">
     <div class="pin-modal" id="pinModalCard">
-      <h2 class="pin-modal-title">暗証番号を入力</h2>
-      <p class="pin-modal-sub">編集画面を開くには4桁の番号を入力してください</p>
+      <h2 style="font-size:1.15rem;font-weight:800;margin:0 0 6px;">暗証番号を入力</h2>
+      <p style="font-size:0.84rem;color:var(--text-muted);margin:0;">4桁の番号を入力してください</p>
       <div class="pin-dots" id="pinDots">
         <span class="pin-dot"></span>
         <span class="pin-dot"></span>
@@ -915,12 +1186,133 @@
     </div>
   </div>
 
+  <!-- ==================== アプリ設定モーダル（上部バー「⚙️ アプリ設定」から起動） ==================== -->
+  <div id="appSettingsOverlay" class="modal-overlay hidden">
+    <div class="modal-card" id="appSettingsBody"></div>
+  </div>
+
+  <!-- ==================== プレビュー中ダイレクト編集モーダル ==================== -->
+  <div id="quickEditOverlay" class="modal-overlay hidden">
+    <div class="modal-card" id="quickEditBody"></div>
+  </div>
+
   <div id="toast" class="toast"></div>
   <input type="file" id="importFileInput" accept=".json,application/json" class="hidden" />
 
   <script>
     // =========================================================
-    // 1. IndexedDB Storage Engine (Quizzes + Media + Settings)
+    // 1. デバイス画面サイズの自動検知・レイアウト最適化
+    // =========================================================
+    let viewportInfo = { width: window.innerWidth, height: window.innerHeight };
+
+    function detectAndAdaptScreen() {
+      const vv = window.visualViewport;
+      const w = Math.round(vv ? vv.width : window.innerWidth);
+      const h = Math.round(vv ? vv.height : window.innerHeight);
+      viewportInfo = { width: w, height: h };
+
+      const shortSide = Math.min(w, h);
+      const isLandscape = w > h;
+
+      // 画面サイズに応じた基準UIスケールを自動計算
+      let uiScale = 1;
+      if (shortSide < 390) uiScale = 0.9;
+      else if (shortSide < 600) uiScale = 0.95;
+      else if (shortSide >= 900) uiScale = 1.08;
+      else if (shortSide >= 760) uiScale = 1.03;
+
+      // コンテナ最大幅と余白をデバイス幅に合わせて調整
+      let containerMax = '940px';
+      if (w >= 1200) containerMax = '1080px';
+      else if (w >= 960) containerMax = '960px';
+      else containerMax = Math.max(320, w - 24) + 'px';
+
+      const pagePad = shortSide < 500 ? '12px' : shortSide >= 768 ? '20px' : '16px';
+
+      // 横向きiPad等でも画像・動画＋選択肢が1画面に収まりやすいようメディア高さを自動算出
+      const mediaRatio = isLandscape ? 0.34 : 0.38;
+      const mediaMaxH = Math.max(170, Math.min(440, Math.round(h * mediaRatio))) + 'px';
+
+      const rootStyle = document.documentElement.style;
+      rootStyle.setProperty('--app-height', h + 'px');
+      rootStyle.setProperty('--ui-scale', String(uiScale));
+      rootStyle.setProperty('--container-max', containerMax);
+      rootStyle.setProperty('--page-pad', pagePad);
+      rootStyle.setProperty('--media-max-h', mediaMaxH);
+
+      updateChoiceColumnRule();
+    }
+
+    function updateChoiceColumnRule() {
+      const deck = getCurrentDeck();
+      const choiceScale = deck?.fontScale?.choice || 100;
+      // 画面幅が十分広く、選択肢文字サイズが特大すぎない場合は2列グリッドを有効化
+      const cols = viewportInfo.width >= 680 && choiceScale <= 130 ? '2' : '1';
+      document.body.dataset.choiceCols = cols;
+    }
+
+    window.addEventListener('resize', detectAndAdaptScreen);
+    window.addEventListener('orientationchange', () => setTimeout(detectAndAdaptScreen, 100));
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', detectAndAdaptScreen);
+    }
+
+    // =========================================================
+    // 2. テーマカラー・文字サイズ適用エンジン
+    // =========================================================
+    const THEME_PRESETS = [
+      { name: 'ブルー', hex: '#2563eb' },
+      { name: 'エメラルド', hex: '#059669' },
+      { name: 'オレンジ', hex: '#ea580c' },
+      { name: 'パープル', hex: '#7c3aed' },
+      { name: 'ローズ', hex: '#e11d48' },
+      { name: 'ティール', hex: '#0d9488' },
+      { name: 'インディゴ', hex: '#4f46e5' },
+      { name: 'スレート', hex: '#334155' }
+    ];
+
+    function hexToRgb(hex) {
+      const clean = String(hex || '').replace('#', '');
+      if (!/^[0-9a-fA-F]{6}$/.test(clean)) return { r: 37, g: 99, b: 235 };
+      return {
+        r: parseInt(clean.slice(0, 2), 16),
+        g: parseInt(clean.slice(2, 4), 16),
+        b: parseInt(clean.slice(4, 6), 16)
+      };
+    }
+
+    function rgbToHex(r, g, b) {
+      const clamp = (n) => Math.max(0, Math.min(255, Math.round(n)));
+      return '#' + [r, g, b].map((v) => clamp(v).toString(16).padStart(2, '0')).join('');
+    }
+
+    function applyDeckVisualSettings(deck) {
+      const hex = /^#[0-9a-fA-F]{6}$/.test(deck?.themeColor) ? deck.themeColor : '#2563eb';
+      const { r, g, b } = hexToRgb(hex);
+      const hoverHex = rgbToHex(r * 0.84, g * 0.84, b * 0.84);
+      // 白ベースにテーマカラーをほんのり6%ブレンドした背景色
+      const bgHex = rgbToHex(244 * 0.94 + r * 0.06, 246 * 0.94 + g * 0.06, 250 * 0.94 + b * 0.06);
+
+      const rootStyle = document.documentElement.style;
+      rootStyle.setProperty('--primary', hex);
+      rootStyle.setProperty('--primary-hover', hoverHex);
+      rootStyle.setProperty('--primary-soft', `rgba(${r}, ${g}, ${b}, 0.11)`);
+      rootStyle.setProperty('--primary-border', `rgba(${r}, ${g}, ${b}, 0.28)`);
+      rootStyle.setProperty('--bg', bgHex);
+
+      const metaTheme = document.getElementById('metaThemeColor');
+      if (metaTheme) metaTheme.setAttribute('content', hex);
+
+      const fs = deck?.fontScale || { question: 100, choice: 100, other: 100 };
+      rootStyle.setProperty('--scale-question', String((fs.question || 100) / 100));
+      rootStyle.setProperty('--scale-choice', String((fs.choice || 100) / 100));
+      rootStyle.setProperty('--scale-other', String((fs.other || 100) / 100));
+
+      updateChoiceColumnRule();
+    }
+
+    // =========================================================
+    // 3. IndexedDB ストレージ
     // =========================================================
     const DB_NAME = 'OfflineQuizAppDB';
     const DB_VERSION = 2;
@@ -1035,11 +1427,11 @@
     }
 
     // =========================================================
-    // 2. App Settings (Custom Top-Left Photo & 4-Digit PIN)
+    // 4. アプリ設定（左上アイコン写真・4桁暗証番号）
     // =========================================================
     let appSettings = {
-      pin: '0000',       // 初期暗証番号
-      iconBlob: null     // 未設定時は ./apple-touch-icon.png を使用
+      pin: '0000',
+      iconBlob: null
     };
 
     async function loadSettings() {
@@ -1087,10 +1479,10 @@
     }
 
     // =========================================================
-    // 3. 3-Second Long-Press & 4-Digit PIN Modal
+    // 5. 左上アイコン3秒長押し ＆ 4桁暗証番号ポップアップ
     // =========================================================
-    const HOLD_DURATION_MS = 3000; // 3秒長押し
-    const RING_CIRCUMFERENCE = 113.1; // 2 * π * 18
+    const HOLD_DURATION_MS = 3000;
+    const RING_CIRCUMFERENCE = 113.1;
     let holdRafId = null;
     let holdStartTime = 0;
     let pinBuffer = '';
@@ -1112,17 +1504,14 @@
     secretIconBtn.addEventListener('contextmenu', (e) => e.preventDefault());
 
     secretIconBtn.addEventListener('pointerdown', (e) => {
-      if (currentMode === 'edit') return;
+      if (currentMode !== 'play') return;
       e.preventDefault();
       cancelSecretHold();
       holdStartTime = performance.now();
 
       const tick = (now) => {
         const elapsed = now - holdStartTime;
-        // 誤タップでは反応を見せず、0.25秒以上押し続けたときだけリングを表示
-        if (elapsed > 250) {
-          holdRing.classList.add('active');
-        }
+        if (elapsed > 250) holdRing.classList.add('active');
         const progress = Math.min(1, elapsed / HOLD_DURATION_MS);
         holdRingCircle.style.strokeDashoffset = RING_CIRCUMFERENCE * (1 - progress);
 
@@ -1154,8 +1543,7 @@
     }
 
     function updatePinDots(isError = false) {
-      const dots = document.querySelectorAll('#pinDots .pin-dot');
-      dots.forEach((dot, idx) => {
+      document.querySelectorAll('#pinDots .pin-dot').forEach((dot, idx) => {
         dot.classList.toggle('filled', idx < pinBuffer.length);
         dot.classList.toggle('error', isError);
       });
@@ -1171,7 +1559,7 @@
         if (pinBuffer === appSettings.pin) {
           closePinModal();
           currentMode = 'edit';
-          showToast('編集モードに入りました');
+          showToast('設定・編集画面を開きました');
           render();
         } else {
           pinLockedOut = true;
@@ -1181,7 +1569,7 @@
           card.classList.remove('shake');
           void card.offsetWidth;
           card.classList.add('shake');
-          playTone(false);
+          playTone(false, true);
           setTimeout(() => {
             pinBuffer = '';
             pinLockedOut = false;
@@ -1210,7 +1598,6 @@
       if (e.target.id === 'pinModalOverlay') closePinModal();
     });
 
-    // PCやiPad外付けキーボードからの入力にも対応
     window.addEventListener('keydown', (e) => {
       const modalOpen = !document.getElementById('pinModalOverlay').classList.contains('hidden');
       if (!modalOpen) return;
@@ -1229,16 +1616,14 @@
     });
 
     // =========================================================
-    // 4. App State & Utilities
+    // 6. アプリの状態管理 ＆ ユーティリティ
     // =========================================================
     let decks = [];
     let currentDeckId = null;
-    let currentMode = 'play'; // 'play' | 'edit'
-    let soundEnabled = true;
-    let shuffleEnabled = false;
+    let currentMode = 'play'; // 'play' (公開) | 'edit' (設定・一覧編集) | 'preview' (プレビュー)
 
     let playState = {
-      screen: 'start',
+      screen: 'start', // 'start' | 'question' | 'result'
       questions: [],
       index: 0,
       selectedIndex: null,
@@ -1277,12 +1662,14 @@
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
     }
 
     let audioCtx = null;
-    function playTone(isCorrect) {
-      if (!soundEnabled) return;
+    function playTone(isCorrect, force = false) {
+      const deck = getCurrentDeck();
+      const soundOn = force ? true : (deck?.sound !== false);
+      if (!soundOn) return;
       try {
         const AudioContext = window.AudioContext || window.webkitAudioContext;
         if (!audioCtx) audioCtx = new AudioContext();
@@ -1321,28 +1708,60 @@
       });
     }
 
+    function normalizeDeck(d) {
+      return {
+        id: d.id || uid('deck'),
+        title: d.title ?? '無題のクイズ',
+        description: d.description ?? '',
+        themeColor: /^#[0-9a-fA-F]{6}$/.test(d.themeColor) ? d.themeColor : '#2563eb',
+        shuffle: Boolean(d.shuffle),
+        sound: d.sound !== false,
+        fontScale: {
+          question: Number(d.fontScale?.question) || 100,
+          choice: Number(d.fontScale?.choice) || 100,
+          other: Number(d.fontScale?.other) || 100
+        },
+        updatedAt: d.updatedAt || Date.now(),
+        questions: Array.isArray(d.questions)
+          ? d.questions.map((q) => ({
+              id: q.id || uid('q'),
+              text: q.text ?? '',
+              mediaId: q.mediaId || null,
+              choices: Array.isArray(q.choices) && q.choices.length >= 2 ? q.choices : ['', ''],
+              correctIndex: Number.isInteger(q.correctIndex) ? q.correctIndex : 0,
+              explanation: q.explanation ?? '',
+              explanationMediaId: q.explanationMediaId || null
+            }))
+          : []
+      };
+    }
+
     function getCurrentDeck() {
       return decks.find((d) => d.id === currentDeckId) || decks[0] || null;
     }
 
     function createSampleDeck() {
-      return {
+      return normalizeDeck({
         id: uid('deck'),
         title: 'サンプルクイズ',
-        description: '左上のアイコンを3秒長押しして暗証番号（初期値 0000）を入力すると、編集画面に入れます。',
-        updatedAt: Date.now(),
+        description: '左上のアイコンを3秒長押しして暗証番号（初期値 0000）を入力すると、設定・編集画面に入れます。',
+        themeColor: '#2563eb',
+        shuffle: false,
+        sound: true,
+        fontScale: { question: 100, choice: 100, other: 100 },
         questions: [
           {
             id: uid('q'),
-            text: '編集画面を開くための操作はどれでしょう？',
-            mediaId: null,
-            choices: ['左上のアイコンを3秒長押しして4桁の暗証番号を入力', '画面を3回タップ'],
+            text: '設定画面でクイズごとにカスタマイズできる項目はどれでしょう？',
+            choices: [
+              'イメージカラー・文字サイズ・シャッフル・効果音',
+              'タイトルのみ'
+            ],
             correctIndex: 0,
-            explanation: '編集画面の中の「アプリ設定」から、左上の写真アイコンや4桁の暗証番号を自由に変更できます。',
-            explanationMediaId: null
+            explanation: '各クイズごとにイメージカラーや問題文・選択肢の文字サイズを個別に保存でき、プレビュー画面からその場で編集することもできます。'
           }
         ]
-      };
+      });
     }
 
     async function saveCurrentDeck(silent = false) {
@@ -1350,12 +1769,13 @@
       if (!deck) return;
       deck.updatedAt = Date.now();
       await dbPut('decks', deck);
+      applyDeckVisualSettings(deck);
       renderDeckSelector();
       if (!silent) showToast('保存しました');
     }
 
     // =========================================================
-    // 5. Rendering
+    // 7. 画面レンダリング統括
     // =========================================================
     function renderDeckSelector() {
       const select = document.getElementById('deckSelect');
@@ -1367,9 +1787,32 @@
             )} (${d.questions.length}問)</option>`
         )
         .join('');
-      document.getElementById('deckEditButtons').classList.toggle('hidden', currentMode !== 'edit');
-      // 公開画面でクイズ集が1つしかない場合はセレクトバー自体を隠してすっきり表示
-      document.querySelector('.deck-bar').classList.toggle('hidden', currentMode === 'play' && decks.length <= 1);
+      const isEdit = currentMode === 'edit';
+      document.getElementById('deckEditButtons').classList.toggle('hidden', !isEdit);
+      document.getElementById('deckBar').classList.toggle('hidden', !isEdit && decks.length <= 1);
+    }
+
+    function renderPreviewBar() {
+      const bar = document.getElementById('previewBar');
+      const isPreview = currentMode === 'preview';
+      bar.classList.toggle('hidden', !isPreview);
+      if (!isPreview) return;
+
+      const deck = getCurrentDeck();
+      const sel = document.getElementById('previewScreenSelect');
+      const options = [`<option value="start" ${playState.screen === 'start' ? 'selected' : ''}>スタート画面</option>`];
+      (deck?.questions || []).forEach((q, idx) => {
+        const shortText = (q.text || `問題 ${idx + 1}`).slice(0, 14);
+        const isSelected = playState.screen === 'question' && playState.questions[playState.index]?.id === q.id;
+        options.push(
+          `<option value="q_${idx}" ${isSelected ? 'selected' : ''}>第${idx + 1}問: ${escapeHtml(shortText)}</option>`
+        );
+      });
+      options.push(`<option value="result" ${playState.screen === 'result' ? 'selected' : ''}>結果画面</option>`);
+      sel.innerHTML = options.join('');
+
+      // 結果画面以外では「この画面を編集」を表示
+      document.getElementById('quickEditFromPreviewBtn').classList.toggle('hidden', playState.screen === 'result');
     }
 
     function buildMediaElementHtml(mediaRec) {
@@ -1389,15 +1832,28 @@
     async function render() {
       stopAllPlayingMedia();
       revokeAllObjectUrls();
+
+      const deck = getCurrentDeck();
+      applyDeckVisualSettings(deck);
+      document.body.dataset.mode = currentMode;
+
+      const isAdmin = currentMode === 'edit' || currentMode === 'preview';
+      document.getElementById('adminHeaderActions').classList.toggle('hidden', !isAdmin);
+
+      const previewBtn = document.getElementById('togglePreviewBtn');
+      previewBtn.textContent = currentMode === 'preview' ? '設定・編集へ戻る' : 'プレビュー';
+
+      const headerTitle = document.getElementById('headerTitleText');
+      headerTitle.textContent = currentMode === 'play' ? (deck?.title || 'オフラインクイズ') : 'クイズ設定・編集';
+
       renderDeckSelector();
+      renderPreviewBar();
 
-      const isEdit = currentMode === 'edit';
-      document.getElementById('playView').classList.toggle('hidden', isEdit);
-      document.getElementById('editView').classList.toggle('hidden', !isEdit);
-      document.getElementById('exitEditBtn').classList.toggle('hidden', !isEdit);
-      document.getElementById('editModeBadge').classList.toggle('hidden', !isEdit);
+      const showPlay = currentMode === 'play' || currentMode === 'preview';
+      document.getElementById('playView').classList.toggle('hidden', !showPlay);
+      document.getElementById('editView').classList.toggle('hidden', currentMode !== 'edit');
 
-      if (!isEdit) {
+      if (showPlay) {
         await renderPlayView();
       } else {
         await renderEditView();
@@ -1405,73 +1861,84 @@
     }
 
     // =========================================================
-    // 6. PLAY VIEW
+    // 8. 公開画面 ＆ プレビュー画面の描画
     // =========================================================
+    function startPlaySession(deck, forceOriginalOrder = false) {
+      const list = deck.questions.map((q, origIdx) => ({ ...q, _origIdx: origIdx }));
+      if (deck.shuffle && !forceOriginalOrder) {
+        for (let i = list.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [list[i], list[j]] = [list[j], list[i]];
+        }
+      }
+      playState = {
+        screen: 'question',
+        questions: list,
+        index: 0,
+        selectedIndex: null,
+        score: 0,
+        history: []
+      };
+    }
+
     async function renderPlayView() {
       const root = document.getElementById('playView');
       const deck = getCurrentDeck();
+      const isPreview = currentMode === 'preview';
+
       if (!deck) {
-        root.innerHTML = `<div class="card play-start-card"><p>クイズがありません。</p></div>`;
+        root.innerHTML = `<div class="card play-card play-start-card"><p>クイズがありません。</p></div>`;
         return;
       }
 
+      // --- スタート画面（シャッフル・効果音選択なし） ---
       if (playState.screen === 'start') {
         root.innerHTML = `
-          <div class="card play-start-card">
+          <div class="card play-card play-start-card">
+            ${isPreview ? `<button type="button" class="preview-quick-chip" id="inlineQuickEditBtn">✏️ タイトル・外観を編集</button>` : ''}
+            <div class="play-count-pill">全 ${deck.questions.length} 問</div>
             <h1 class="play-title">${escapeHtml(deck.title || '無題のクイズ')}</h1>
-            <p class="play-desc">${escapeHtml(deck.description || '')}</p>
-            <div style="margin-bottom:20px; font-weight:700; color:var(--primary);">全 ${deck.questions.length} 問</div>
-            <div class="play-options">
-              <label class="toggle-pill">
-                <input type="checkbox" id="shuffleToggle" ${shuffleEnabled ? 'checked' : ''} />
-                出題順をシャッフル
-              </label>
-              <label class="toggle-pill">
-                <input type="checkbox" id="soundToggle" ${soundEnabled ? 'checked' : ''} />
-                効果音（ピンポン/ブブー）
-              </label>
-            </div>
-            <button class="btn btn-primary btn-lg" id="startQuizBtn" ${deck.questions.length === 0 ? 'disabled' : ''}>
+            ${deck.description ? `<p class="play-desc">${escapeHtml(deck.description)}</p>` : '<div style="margin-bottom:24px;"></div>'}
+            <button type="button" class="btn btn-primary btn-lg" id="startQuizBtn" ${deck.questions.length === 0 ? 'disabled' : ''}>
               クイズをスタート
             </button>
           </div>
         `;
-        document.getElementById('shuffleToggle').onchange = (e) => (shuffleEnabled = e.target.checked);
-        document.getElementById('soundToggle').onchange = (e) => (soundEnabled = e.target.checked);
         document.getElementById('startQuizBtn').onclick = () => {
-          const list = deck.questions.map((q) => ({ ...q }));
-          if (shuffleEnabled) {
-            for (let i = list.length - 1; i > 0; i--) {
-              const j = Math.floor(Math.random() * (i + 1));
-              [list[i], list[j]] = [list[j], list[i]];
-            }
-          }
-          playState = {
-            screen: 'question',
-            questions: list,
-            index: 0,
-            selectedIndex: null,
-            score: 0,
-            history: []
-          };
+          startPlaySession(deck, false);
           render();
         };
+        const inlineBtn = document.getElementById('inlineQuickEditBtn');
+        if (inlineBtn) inlineBtn.onclick = () => openQuickEditModal();
         return;
       }
 
+      // --- 問題出題画面 ---
       if (playState.screen === 'question') {
+        if (!playState.questions.length) {
+          playState.screen = 'start';
+          return renderPlayView();
+        }
+        if (playState.index >= playState.questions.length) {
+          playState.index = 0;
+        }
         const q = playState.questions[playState.index];
         const total = playState.questions.length;
-        const pct = Math.round(((playState.index + (playState.selectedIndex !== null ? 1 : 0)) / total) * 100);
-        const qMedia = await getMediaUrl(q.mediaId);
-        const expMedia = playState.selectedIndex !== null ? await getMediaUrl(q.explanationMediaId) : null;
         const answered = playState.selectedIndex !== null;
+        const pct = Math.round(((playState.index + (answered ? 1 : 0)) / total) * 100);
+        const qMedia = await getMediaUrl(q.mediaId);
+        const expMedia = answered ? await getMediaUrl(q.explanationMediaId) : null;
         const isCorrect = answered && playState.selectedIndex === q.correctIndex;
         const labels = ['A', 'B', 'C', 'D', 'E', 'F'];
 
+        // 選択肢に長文がある場合は1列表示にフォールバック
+        const hasLongChoice = q.choices.some((c) => (c || '').length > 26);
+        const canTwoCol = q.choices.length >= 4 && !hasLongChoice;
+
         root.innerHTML = `
-          <div class="card">
-            <div class="progress-wrap">
+          <div class="card play-card">
+            ${isPreview ? `<button type="button" class="preview-quick-chip" id="inlineQuickEditBtn">✏️ この問題を編集</button>` : ''}
+            <div class="progress-wrap" style="${isPreview ? 'padding-right:136px;' : ''}">
               <div class="progress-text">
                 <span>第 ${playState.index + 1} 問 / 全 ${total} 問</span>
                 <span>スコア: ${playState.score}</span>
@@ -1482,9 +1949,9 @@
             </div>
 
             ${qMedia ? `<div class="play-media-wrap">${buildMediaElementHtml(qMedia)}</div>` : ''}
-            <div class="play-question-text">${escapeHtml(q.text || '（問題文なし）')}</div>
+            <div class="play-question-text">${escapeHtml(q.text || '（問題文が未入力です）')}</div>
 
-            <div class="play-choices ${q.choices.length >= 4 ? 'two-col' : ''}">
+            <div class="play-choices ${canTwoCol ? 'can-two-col' : ''}">
               ${q.choices
                 .map((choice, idx) => {
                   let cls = '';
@@ -1493,7 +1960,7 @@
                     else if (idx === playState.selectedIndex) cls = 'wrong';
                   }
                   return `
-                    <button class="play-choice-btn ${cls}" data-idx="${idx}" ${answered ? 'disabled' : ''}>
+                    <button type="button" class="play-choice-btn ${cls}" data-idx="${idx}" ${answered ? 'disabled' : ''}>
                       <span class="choice-index">${labels[idx] || idx + 1}</span>
                       <span>${escapeHtml(choice || `選択肢 ${idx + 1}`)}</span>
                     </button>
@@ -1509,7 +1976,7 @@
                 <div class="feedback-title">${isCorrect ? '⭕ 正解！' : '❌ ざんねん！'}</div>
                 ${
                   !isCorrect
-                    ? `<div style="font-weight:700;margin-bottom:8px;">正解：${escapeHtml(
+                    ? `<div style="font-weight:700;margin-bottom:8px;font-size:calc(0.98rem * var(--scale-other));">正解：${escapeHtml(
                         q.choices[q.correctIndex] || ''
                       )}</div>`
                     : ''
@@ -1517,7 +1984,7 @@
                 ${q.explanation ? `<p class="feedback-exp">${escapeHtml(q.explanation)}</p>` : ''}
                 ${expMedia ? `<div class="play-media-wrap" style="margin-top:10px;">${buildMediaElementHtml(expMedia)}</div>` : ''}
                 <div style="text-align:right;margin-top:12px;">
-                  <button class="btn btn-primary" id="nextQuestionBtn">
+                  <button type="button" class="btn btn-primary" id="nextQuestionBtn">
                     ${playState.index + 1 < total ? '次の問題へ →' : '結果を見る →'}
                   </button>
                 </div>
@@ -1527,6 +1994,9 @@
             }
           </div>
         `;
+
+        const inlineBtn = document.getElementById('inlineQuickEditBtn');
+        if (inlineBtn) inlineBtn.onclick = () => openQuickEditModal();
 
         if (!answered) {
           root.querySelectorAll('.play-choice-btn').forEach((btn) => {
@@ -1559,44 +2029,50 @@
         return;
       }
 
+      // --- 結果発表画面 ---
       if (playState.screen === 'result') {
-        const total = playState.questions.length;
+        const total = playState.questions.length || deck.questions.length;
         const rate = total ? Math.round((playState.score / total) * 100) : 0;
         let msg = 'おつかれさまでした！';
         if (rate === 100) msg = 'パーフェクト！全問正解です！';
         else if (rate >= 80) msg = 'すばらしい成績です！';
 
         root.innerHTML = `
-          <div class="card play-start-card">
-            <div style="font-weight:700;color:var(--text-muted);">結果発表</div>
+          <div class="card play-card play-start-card">
+            <div style="font-weight:700;color:var(--text-muted);font-size:calc(0.95rem * var(--scale-other));">結果発表</div>
             <div class="result-score">${playState.score} / ${total}</div>
-            <div style="font-size:1.15rem;font-weight:800;margin-bottom:20px;">正答率 ${rate}% — ${msg}</div>
+            <div style="font-size:calc(1.15rem * var(--scale-other));font-weight:800;margin-bottom:22px;">正答率 ${rate}% — ${msg}</div>
             <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:24px;">
-              <button class="btn btn-primary btn-lg" id="retryBtn">もういちど挑戦</button>
-              <button class="btn btn-soft btn-lg" id="backToStartBtn">タイトルへ戻る</button>
+              <button type="button" class="btn btn-primary btn-lg" id="retryBtn">もういちど挑戦</button>
+              <button type="button" class="btn btn-soft btn-lg" id="backToStartBtn">タイトルへ戻る</button>
             </div>
-            <div style="text-align:left;font-weight:800;margin-bottom:10px;">ふりかえり</div>
-            ${playState.history
-              .map(
-                (h, i) => `
-              <div class="review-item">
-                <div style="font-weight:800;margin-bottom:4px;">
-                  ${h.isCorrect ? '⭕' : '❌'} Q${i + 1}. ${escapeHtml(h.question)}
+            ${
+              playState.history.length
+                ? `
+              <div style="text-align:left;font-weight:800;margin-bottom:10px;font-size:calc(1rem * var(--scale-other));">ふりかえり</div>
+              ${playState.history
+                .map(
+                  (h, i) => `
+                <div class="review-item">
+                  <div style="font-weight:800;margin-bottom:4px;">
+                    ${h.isCorrect ? '⭕' : '❌'} Q${i + 1}. ${escapeHtml(h.question)}
+                  </div>
+                  <div style="color:var(--text-muted);">
+                    回答：${escapeHtml(h.selected)}
+                    ${!h.isCorrect ? ` ／ 正解：<strong>${escapeHtml(h.correct)}</strong>` : ''}
+                  </div>
                 </div>
-                <div style="font-size:0.9rem;color:var(--text-muted);">
-                  あなたの回答：${escapeHtml(h.selected)}
-                  ${!h.isCorrect ? ` ／ 正解：<strong>${escapeHtml(h.correct)}</strong>` : ''}
-                </div>
-              </div>
+              `
+                )
+                .join('')}
             `
-              )
-              .join('')}
+                : ''
+            }
           </div>
         `;
         document.getElementById('retryBtn').onclick = () => {
-          playState.screen = 'start';
+          startPlaySession(deck, false);
           render();
-          document.getElementById('startQuizBtn')?.click();
         };
         document.getElementById('backToStartBtn').onclick = () => {
           playState.screen = 'start';
@@ -1606,31 +2082,12 @@
     }
 
     // =========================================================
-    // 7. EDIT VIEW
+    // 9. 設定・問題一覧編集画面の描画
     // =========================================================
-    async function getStorageSummaryText() {
-      try {
-        if (navigator.storage && navigator.storage.estimate) {
-          const est = await navigator.storage.estimate();
-          if (est.usage != null && est.quota != null) {
-            return `端末内の使用量: ${formatBytes(est.usage)} / 上限目安 ${formatBytes(est.quota)}`;
-          }
-        }
-      } catch (e) {}
-      return 'IndexedDBに自動保存中';
-    }
-
     async function renderEditView() {
       const root = document.getElementById('editView');
       const deck = getCurrentDeck();
       if (!deck) return;
-
-      const storageText = await getStorageSummaryText();
-      let previewIconUrl = './apple-touch-icon.png';
-      if (appSettings.iconBlob) {
-        previewIconUrl = URL.createObjectURL(appSettings.iconBlob);
-        activeObjectUrls.add(previewIconUrl);
-      }
 
       const mediaMap = {};
       for (const q of deck.questions) {
@@ -1639,78 +2096,108 @@
       }
 
       root.innerHTML = `
-        <!-- アプリ設定（左上アイコン写真・4桁暗証番号） -->
+        <!-- クイズ基本情報・イメージカラー・動作・文字サイズ設定カード -->
         <div class="card">
-          <details class="settings-accordion">
-            <summary>
-              <span>⚙️ アプリ設定（左上アイコン写真・暗証番号の変更）</span>
-              <span style="font-size:0.82rem;color:var(--text-muted);">タップで開く ▾</span>
-            </summary>
-            <div class="settings-grid">
-              <div>
-                <label class="field-label">左上の小さな写真（3秒長押しアイコン）</label>
-                <div style="display:flex;align-items:center;gap:12px;margin-top:8px;">
-                  <div class="icon-setting-preview" id="settingIconPreview">
-                    <img src="${previewIconUrl}" alt="" onerror="this.remove(); document.getElementById('settingIconPreview').textContent='?';" />
-                  </div>
-                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                    <label class="btn btn-soft btn-sm" style="margin:0;">
-                      写真を選択
-                      <input type="file" id="customIconInput" class="hidden" accept="image/*" />
-                    </label>
-                    ${appSettings.iconBlob ? `<button type="button" class="btn btn-danger btn-sm" id="resetIconBtn">初期画像に戻す</button>` : ''}
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <label class="field-label">4桁の暗証番号（現在: ${escapeHtml(appSettings.pin)}）</label>
-                <div style="display:flex;gap:8px;margin-top:8px;">
-                  <input type="text" id="newPinInput" inputmode="numeric" maxlength="4" pattern="\\d{4}" value="${escapeHtml(appSettings.pin)}" placeholder="例: 1234" style="max-width:140px;letter-spacing:0.2em;font-weight:800;text-align:center;" />
-                  <button type="button" class="btn btn-primary btn-sm" id="savePinBtn">番号を保存</button>
-                </div>
-              </div>
-            </div>
-          </details>
-        </div>
-
-        <div class="card">
-          <div class="editor-meta-grid">
+          <h2 class="section-heading">🎨 クイズの設定・デザイン</h2>
+          <div style="display:grid;gap:12px;">
             <div>
               <label class="field-label">クイズのタイトル</label>
               <input type="text" id="deckTitleInput" value="${escapeHtml(deck.title)}" placeholder="例：理科・動物クイズ" />
             </div>
             <div>
-              <label class="field-label">説明文（スタート画面に表示）</label>
+              <label class="field-label">説明文（スタート画面に表示・空欄でも可）</label>
               <textarea id="deckDescInput" placeholder="クイズの説明やルールを入力...">${escapeHtml(deck.description || '')}</textarea>
             </div>
           </div>
 
-          <div class="editor-toolbar">
-            <div class="storage-info">
-              <span>💾 ${storageText}</span>
+          <div class="settings-two-col">
+            <!-- 左カラム：イメージカラー ＆ 出題動作 -->
+            <div>
+              <label class="field-label">全体のイメージカラー</label>
+              <div class="color-palette" style="margin-bottom:16px;">
+                ${THEME_PRESETS.map(
+                  (c) => `
+                  <button type="button" class="color-swatch ${deck.themeColor.toLowerCase() === c.hex ? 'active' : ''}"
+                    style="background:${c.hex};" data-hex="${c.hex}" title="${c.name}" aria-label="${c.name}"></button>
+                `
+                ).join('')}
+                <label class="color-custom-wrap" title="自由な色を選択">
+                  <input type="color" id="customThemeColorInput" value="${escapeHtml(deck.themeColor)}" />
+                  <span>自由選択</span>
+                </label>
+              </div>
+
+              <label class="field-label">出題と音の動作設定</label>
+              <label class="switch-row">
+                <span>🔀 出題順をシャッフルする</span>
+                <input type="checkbox" id="deckShuffleToggle" ${deck.shuffle ? 'checked' : ''} />
+              </label>
+              <label class="switch-row">
+                <span>🔊 正誤の効果音（ピンポン/ブブー）</span>
+                <input type="checkbox" id="deckSoundToggle" ${deck.sound !== false ? 'checked' : ''} />
+              </label>
             </div>
+
+            <!-- 右カラム：公開画面の文字サイズ設定（パーツ別） -->
+            <div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+                <label class="field-label" style="margin:0;">公開画面の文字サイズ</label>
+                <button type="button" class="btn btn-soft btn-sm" id="resetFontScaleBtn" style="padding:3px 9px;font-size:0.76rem;">標準に戻す</button>
+              </div>
+              <div class="font-control-list">
+                <div class="font-control-row">
+                  <span class="font-control-label">問題文</span>
+                  <div class="stepper">
+                    <button type="button" class="stepper-btn font-step" data-target="question" data-delta="-10">−</button>
+                    <span class="stepper-val" id="val-font-question">${deck.fontScale.question}%</span>
+                    <button type="button" class="stepper-btn font-step" data-target="question" data-delta="10">＋</button>
+                  </div>
+                </div>
+                <div class="font-control-row">
+                  <span class="font-control-label">選択肢</span>
+                  <div class="stepper">
+                    <button type="button" class="stepper-btn font-step" data-target="choice" data-delta="-10">−</button>
+                    <span class="stepper-val" id="val-font-choice">${deck.fontScale.choice}%</span>
+                    <button type="button" class="stepper-btn font-step" data-target="choice" data-delta="10">＋</button>
+                  </div>
+                </div>
+                <div class="font-control-row">
+                  <span class="font-control-label">タイトル・解説等</span>
+                  <div class="stepper">
+                    <button type="button" class="stepper-btn font-step" data-target="other" data-delta="-10">−</button>
+                    <span class="stepper-val" id="val-font-other">${deck.fontScale.other}%</span>
+                    <button type="button" class="stepper-btn font-step" data-target="other" data-delta="10">＋</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="btn btn-soft btn-sm" id="exportDeckBtn">📤 バックアップ書き出し (JSON)</button>
-              <button class="btn btn-soft btn-sm" id="importDeckBtn">📥 バックアップ読み込み</button>
+              <button type="button" class="btn btn-soft btn-sm" id="exportDeckBtn">📤 バックアップ書き出し</button>
+              <button type="button" class="btn btn-soft btn-sm" id="importDeckBtn">📥 バックアップ読み込み</button>
             </div>
+            <button type="button" class="btn btn-accent-soft btn-sm" id="previewStartFromCardBtn">👁️ 公開画面をプレビュー</button>
           </div>
         </div>
 
+        <!-- 問題リスト -->
         <div id="questionsContainer">
           ${deck.questions
             .map((q, qIdx) => {
               const qMedia = q.mediaId ? mediaMap[q.mediaId] : null;
               const expMedia = q.explanationMediaId ? mediaMap[q.explanationMediaId] : null;
               return `
-                <div class="question-card" data-qidx="${qIdx}">
+                <div class="question-card" id="q-card-${q.id}" data-qidx="${qIdx}">
                   <div class="q-card-header">
                     <span class="q-badge">問題 ${qIdx + 1}</span>
                     <div class="q-actions">
-                      <button class="btn btn-soft btn-sm q-move-up" ${qIdx === 0 ? 'disabled' : ''}>↑</button>
-                      <button class="btn btn-soft btn-sm q-move-down" ${qIdx === deck.questions.length - 1 ? 'disabled' : ''}>↓</button>
-                      <button class="btn btn-soft btn-sm q-dup">複製</button>
-                      <button class="btn btn-danger btn-sm q-del">削除</button>
+                      <button type="button" class="btn btn-accent-soft btn-sm q-preview-this">👁️ この問題をプレビュー</button>
+                      <button type="button" class="btn btn-soft btn-sm q-move-up" ${qIdx === 0 ? 'disabled' : ''}>↑</button>
+                      <button type="button" class="btn btn-soft btn-sm q-move-down" ${qIdx === deck.questions.length - 1 ? 'disabled' : ''}>↓</button>
+                      <button type="button" class="btn btn-soft btn-sm q-dup">複製</button>
+                      <button type="button" class="btn btn-danger btn-sm q-del">削除</button>
                     </div>
                   </div>
 
@@ -1719,13 +2206,13 @@
 
                   <div class="media-box">
                     <div class="media-box-header">
-                      <span style="font-size:0.88rem;font-weight:700;">📎 問題メディア（画像・動画・音声）</span>
+                      <span style="font-size:0.86rem;font-weight:700;">📎 問題メディア（画像・動画・音声）</span>
                       <div style="display:flex;gap:6px;flex-wrap:wrap;">
                         <label class="btn btn-soft btn-sm" style="margin:0;">
                           ファイルを選択
                           <input type="file" class="q-media-input hidden" accept="image/*,video/*,audio/*" />
                         </label>
-                        ${qMedia ? `<button class="btn btn-danger btn-sm q-media-remove">メディア削除</button>` : ''}
+                        ${qMedia ? `<button type="button" class="btn btn-danger btn-sm q-media-remove">削除</button>` : ''}
                       </div>
                     </div>
                     ${
@@ -1736,7 +2223,7 @@
                         <div class="media-meta">${escapeHtml(qMedia.name)} (${formatBytes(qMedia.size)})</div>
                       </div>
                     `
-                        : `<div style="font-size:0.82rem;color:var(--text-muted);margin-top:6px;">未設定（写真・動画・録音ファイルを追加できます）</div>`
+                        : ''
                     }
                   </div>
 
@@ -1746,13 +2233,13 @@
                       .map(
                         (c, cIdx) => `
                       <div class="choice-row">
-                        <button class="correct-toggle ${q.correctIndex === cIdx ? 'is-correct' : ''}" data-cidx="${cIdx}">
+                        <button type="button" class="correct-toggle ${q.correctIndex === cIdx ? 'is-correct' : ''}" data-cidx="${cIdx}">
                           ${q.correctIndex === cIdx ? '正解' : cIdx + 1}
                         </button>
                         <input type="text" class="choice-input" data-cidx="${cIdx}" value="${escapeHtml(c)}" placeholder="選択肢 ${cIdx + 1}" />
                         ${
                           q.choices.length > 2
-                            ? `<button class="btn btn-soft btn-sm choice-del" data-cidx="${cIdx}">✕</button>`
+                            ? `<button type="button" class="btn btn-soft btn-sm choice-del" data-cidx="${cIdx}">✕</button>`
                             : ''
                         }
                       </div>
@@ -1762,7 +2249,7 @@
                   </div>
                   ${
                     q.choices.length < 6
-                      ? `<button class="btn btn-soft btn-sm add-choice-btn">＋ 選択肢を追加</button>`
+                      ? `<button type="button" class="btn btn-soft btn-sm add-choice-btn">＋ 選択肢を追加</button>`
                       : ''
                   }
 
@@ -1773,13 +2260,13 @@
 
                   <div class="media-box">
                     <div class="media-box-header">
-                      <span style="font-size:0.88rem;font-weight:700;">📎 解説メディア（画像・動画・音声・任意）</span>
+                      <span style="font-size:0.86rem;font-weight:700;">📎 解説メディア（画像・動画・音声・任意）</span>
                       <div style="display:flex;gap:6px;flex-wrap:wrap;">
                         <label class="btn btn-soft btn-sm" style="margin:0;">
                           ファイルを選択
                           <input type="file" class="q-exp-media-input hidden" accept="image/*,video/*,audio/*" />
                         </label>
-                        ${expMedia ? `<button class="btn btn-danger btn-sm q-exp-media-remove">メディア削除</button>` : ''}
+                        ${expMedia ? `<button type="button" class="btn btn-danger btn-sm q-exp-media-remove">削除</button>` : ''}
                       </div>
                     </div>
                     ${
@@ -1799,43 +2286,10 @@
             .join('')}
         </div>
 
-        <button class="btn btn-primary btn-lg" id="addQuestionBtn" style="width:100%;">＋ 問題を追加する</button>
+        <button type="button" class="btn btn-primary btn-lg" id="addQuestionBtn" style="width:100%;font-size:1.02rem;">＋ 問題を追加する</button>
       `;
 
-      // 設定：左上アイコン写真の変更
-      document.getElementById('customIconInput').onchange = async (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        appSettings.iconBlob = file;
-        await saveSettings();
-        showToast('左上アイコンを変更しました');
-        render();
-      };
-
-      const resetIconBtn = document.getElementById('resetIconBtn');
-      if (resetIconBtn) {
-        resetIconBtn.onclick = async () => {
-          appSettings.iconBlob = null;
-          await saveSettings();
-          showToast('初期アイコンに戻しました');
-          render();
-        };
-      }
-
-      // 設定：4桁暗証番号の変更
-      document.getElementById('savePinBtn').onclick = async () => {
-        const val = document.getElementById('newPinInput').value.trim();
-        if (!/^\d{4}$/.test(val)) {
-          alert('暗証番号は半角数字4桁（例: 1234）で入力してください。');
-          return;
-        }
-        appSettings.pin = val;
-        await saveSettings();
-        showToast(`暗証番号を ${val} に変更しました`);
-        render();
-      };
-
-      // クイズ基本情報
+      // --- イベントバインド（クイズ設定） ---
       document.getElementById('deckTitleInput').oninput = (e) => {
         deck.title = e.target.value;
         saveCurrentDeck(true);
@@ -1845,9 +2299,55 @@
         saveCurrentDeck(true);
       };
 
+      // イメージカラー選択
+      root.querySelectorAll('.color-swatch').forEach((btn) => {
+        btn.onclick = async () => {
+          deck.themeColor = btn.dataset.hex;
+          await saveCurrentDeck(true);
+          render();
+        };
+      });
+      document.getElementById('customThemeColorInput').oninput = (e) => {
+        deck.themeColor = e.target.value;
+        saveCurrentDeck(true);
+        root.querySelectorAll('.color-swatch').forEach((b) => {
+          b.classList.toggle('active', b.dataset.hex === deck.themeColor.toLowerCase());
+        });
+      };
+
+      // シャッフル＆効果音設定
+      document.getElementById('deckShuffleToggle').onchange = (e) => {
+        deck.shuffle = e.target.checked;
+        saveCurrentDeck(true);
+      };
+      document.getElementById('deckSoundToggle').onchange = (e) => {
+        deck.sound = e.target.checked;
+        saveCurrentDeck(true);
+      };
+
+      // 文字サイズ変更（問題文 / 選択肢 / タイトル・解説）
+      root.querySelectorAll('.font-step').forEach((btn) => {
+        btn.onclick = () => {
+          const target = btn.dataset.target;
+          const delta = Number(btn.dataset.delta);
+          const nextVal = Math.max(80, Math.min(160, (deck.fontScale[target] || 100) + delta));
+          deck.fontScale[target] = nextVal;
+          document.getElementById(`val-font-${target}`).textContent = `${nextVal}%`;
+          saveCurrentDeck(true);
+        };
+      });
+      document.getElementById('resetFontScaleBtn').onclick = () => {
+        deck.fontScale = { question: 100, choice: 100, other: 100 };
+        saveCurrentDeck(true);
+        render();
+      };
+
+      // バックアップ＆プレビュー遷移
       document.getElementById('exportDeckBtn').onclick = () => exportDeckWithMedia(deck);
       document.getElementById('importDeckBtn').onclick = () => document.getElementById('importFileInput').click();
+      document.getElementById('previewStartFromCardBtn').onclick = () => enterPreviewMode('start');
 
+      // 問題追加
       document.getElementById('addQuestionBtn').onclick = async () => {
         deck.questions.push({
           id: uid('q'),
@@ -1863,9 +2363,12 @@
         window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
       };
 
+      // 各問題カードのイベント
       root.querySelectorAll('.question-card').forEach((card) => {
         const qIdx = Number(card.dataset.qidx);
         const q = deck.questions[qIdx];
+
+        card.querySelector('.q-preview-this').onclick = () => enterPreviewMode('question', qIdx);
 
         card.querySelector('.q-text-input').oninput = (e) => {
           q.text = e.target.value;
@@ -1981,7 +2484,418 @@
     }
 
     // =========================================================
-    // 8. Export / Import JSON
+    // 10. プレビュー操作 ＆ プレビューからの直接編集モーダル
+    // =========================================================
+    function enterPreviewMode(targetScreen = 'start', questionIndex = 0) {
+      const deck = getCurrentDeck();
+      if (!deck) return;
+      currentMode = 'preview';
+      if (targetScreen === 'question' && deck.questions.length > 0) {
+        startPlaySession(deck, true); // プレビュー確認時は指定番号にすぐ飛べるよう元の並び順でセット
+        playState.index = Math.min(questionIndex, playState.questions.length - 1);
+        playState.selectedIndex = null;
+      } else if (targetScreen === 'result') {
+        startPlaySession(deck, true);
+        playState.screen = 'result';
+      } else {
+        playState.screen = 'start';
+      }
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.getElementById('previewScreenSelect').onchange = (e) => {
+      const val = e.target.value;
+      if (val === 'start') {
+        enterPreviewMode('start');
+      } else if (val === 'result') {
+        enterPreviewMode('result');
+      } else if (val.startsWith('q_')) {
+        enterPreviewMode('question', Number(val.slice(2)));
+      }
+    };
+
+    document.getElementById('quickEditFromPreviewBtn').onclick = () => openQuickEditModal();
+
+    document.getElementById('jumpToListEditBtn').onclick = async () => {
+      let targetQuestionId = null;
+      if (playState.screen === 'question' && playState.questions[playState.index]) {
+        targetQuestionId = playState.questions[playState.index].id;
+      }
+      currentMode = 'edit';
+      await render();
+      if (targetQuestionId) {
+        const cardEl = document.getElementById(`q-card-${targetQuestionId}`);
+        if (cardEl) {
+          cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          cardEl.classList.add('highlight-flash');
+          setTimeout(() => cardEl.classList.remove('highlight-flash'), 1800);
+        }
+      }
+    };
+
+    async function openQuickEditModal() {
+      const deck = getCurrentDeck();
+      if (!deck) return;
+      const overlay = document.getElementById('quickEditOverlay');
+      const body = document.getElementById('quickEditBody');
+      overlay.classList.remove('hidden');
+
+      // スタート画面プレビュー中：タイトル・説明・カラー・文字サイズをその場で編集
+      if (playState.screen === 'start') {
+        body.innerHTML = `
+          <div class="modal-header">
+            <h3 class="modal-title">✏️ スタート画面・外観を編集</h3>
+            <button type="button" class="btn btn-soft btn-sm" id="closeQuickEditBtn">完了</button>
+          </div>
+          <div style="display:grid;gap:14px;">
+            <div>
+              <label class="field-label">クイズのタイトル</label>
+              <input type="text" id="qeDeckTitle" value="${escapeHtml(deck.title)}" />
+            </div>
+            <div>
+              <label class="field-label">説明文</label>
+              <textarea id="qeDeckDesc">${escapeHtml(deck.description || '')}</textarea>
+            </div>
+            <div>
+              <label class="field-label">イメージカラー</label>
+              <div class="color-palette">
+                ${THEME_PRESETS.map(
+                  (c) => `
+                  <button type="button" class="color-swatch qe-swatch ${deck.themeColor.toLowerCase() === c.hex ? 'active' : ''}"
+                    style="background:${c.hex};" data-hex="${c.hex}"></button>
+                `
+                ).join('')}
+                <label class="color-custom-wrap">
+                  <input type="color" id="qeCustomColor" value="${escapeHtml(deck.themeColor)}" />
+                  <span>自由選択</span>
+                </label>
+              </div>
+            </div>
+            <div>
+              <label class="field-label">文字サイズ（リアルタイム反映）</label>
+              <div class="font-control-list">
+                <div class="font-control-row">
+                  <span class="font-control-label">タイトル・解説等</span>
+                  <div class="stepper">
+                    <button type="button" class="stepper-btn qe-font-step" data-target="other" data-delta="-10">−</button>
+                    <span class="stepper-val" id="qe-font-other">${deck.fontScale.other}%</span>
+                    <button type="button" class="stepper-btn qe-font-step" data-target="other" data-delta="10">＋</button>
+                  </div>
+                </div>
+                <div class="font-control-row">
+                  <span class="font-control-label">問題文</span>
+                  <div class="stepper">
+                    <button type="button" class="stepper-btn qe-font-step" data-target="question" data-delta="-10">−</button>
+                    <span class="stepper-val" id="qe-font-question">${deck.fontScale.question}%</span>
+                    <button type="button" class="stepper-btn qe-font-step" data-target="question" data-delta="10">＋</button>
+                  </div>
+                </div>
+                <div class="font-control-row">
+                  <span class="font-control-label">選択肢</span>
+                  <div class="stepper">
+                    <button type="button" class="stepper-btn qe-font-step" data-target="choice" data-delta="-10">−</button>
+                    <span class="stepper-val" id="qe-font-choice">${deck.fontScale.choice}%</span>
+                    <button type="button" class="stepper-btn qe-font-step" data-target="choice" data-delta="10">＋</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('closeQuickEditBtn').onclick = () => {
+          overlay.classList.add('hidden');
+          render();
+        };
+        document.getElementById('qeDeckTitle').oninput = (e) => {
+          deck.title = e.target.value;
+          saveCurrentDeck(true);
+          renderPlayView();
+          renderPreviewBar();
+        };
+        document.getElementById('qeDeckDesc').oninput = (e) => {
+          deck.description = e.target.value;
+          saveCurrentDeck(true);
+          renderPlayView();
+        };
+        body.querySelectorAll('.qe-swatch').forEach((sw) => {
+          sw.onclick = () => {
+            deck.themeColor = sw.dataset.hex;
+            saveCurrentDeck(true);
+            body.querySelectorAll('.qe-swatch').forEach((b) => b.classList.toggle('active', b === sw));
+          };
+        });
+        document.getElementById('qeCustomColor').oninput = (e) => {
+          deck.themeColor = e.target.value;
+          saveCurrentDeck(true);
+        };
+        body.querySelectorAll('.qe-font-step').forEach((btn) => {
+          btn.onclick = () => {
+            const t = btn.dataset.target;
+            const d = Number(btn.dataset.delta);
+            deck.fontScale[t] = Math.max(80, Math.min(160, (deck.fontScale[t] || 100) + d));
+            document.getElementById(`qe-font-${t}`).textContent = `${deck.fontScale[t]}%`;
+            saveCurrentDeck(true);
+          };
+        });
+        return;
+      }
+
+      // 問題画面プレビュー中：現在表示中の問題をその場で編集
+      if (playState.screen === 'question') {
+        const previewQ = playState.questions[playState.index];
+        const realIdx = deck.questions.findIndex((item) => item.id === previewQ?.id);
+        if (realIdx === -1) {
+          overlay.classList.add('hidden');
+          return;
+        }
+        const realQ = deck.questions[realIdx];
+
+        const renderQuestionQuickModal = () => {
+          body.innerHTML = `
+            <div class="modal-header">
+              <h3 class="modal-title">✏️ 問題 ${realIdx + 1} を編集</h3>
+              <button type="button" class="btn btn-primary btn-sm" id="closeQuickEditBtn">完了</button>
+            </div>
+            <div style="display:grid;gap:12px;">
+              <div>
+                <label class="field-label">問題文</label>
+                <textarea id="qeQText">${escapeHtml(realQ.text)}</textarea>
+              </div>
+              <div>
+                <label class="field-label">選択肢（左ボタンで正解を指定）</label>
+                <div class="choice-list" style="margin:4px 0 8px;">
+                  ${realQ.choices
+                    .map(
+                      (c, cIdx) => `
+                    <div class="choice-row">
+                      <button type="button" class="correct-toggle qe-correct ${realQ.correctIndex === cIdx ? 'is-correct' : ''}" data-cidx="${cIdx}">
+                        ${realQ.correctIndex === cIdx ? '正解' : cIdx + 1}
+                      </button>
+                      <input type="text" class="qe-choice-input" data-cidx="${cIdx}" value="${escapeHtml(c)}" placeholder="選択肢 ${cIdx + 1}" />
+                      ${
+                        realQ.choices.length > 2
+                          ? `<button type="button" class="btn btn-soft btn-sm qe-choice-del" data-cidx="${cIdx}">✕</button>`
+                          : ''
+                      }
+                    </div>
+                  `
+                    )
+                    .join('')}
+                </div>
+                ${
+                  realQ.choices.length < 6
+                    ? `<button type="button" class="btn btn-soft btn-sm" id="qeAddChoiceBtn">＋ 選択肢を追加</button>`
+                    : ''
+                }
+              </div>
+              <div>
+                <label class="field-label">解説文</label>
+                <textarea id="qeQExp">${escapeHtml(realQ.explanation || '')}</textarea>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <div class="font-control-row">
+                  <span class="font-control-label" style="font-size:0.8rem;">問題文字</span>
+                  <div class="stepper">
+                    <button type="button" class="stepper-btn qe-qfont" data-target="question" data-delta="-10">−</button>
+                    <span class="stepper-val" id="qe-qf-question">${deck.fontScale.question}%</span>
+                    <button type="button" class="stepper-btn qe-qfont" data-target="question" data-delta="10">＋</button>
+                  </div>
+                </div>
+                <div class="font-control-row">
+                  <span class="font-control-label" style="font-size:0.8rem;">選択文字</span>
+                  <div class="stepper">
+                    <button type="button" class="stepper-btn qe-qfont" data-target="choice" data-delta="-10">−</button>
+                    <span class="stepper-val" id="qe-qf-choice">${deck.fontScale.choice}%</span>
+                    <button type="button" class="stepper-btn qe-qfont" data-target="choice" data-delta="10">＋</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+
+          const syncPreviewQuestion = () => {
+            Object.assign(playState.questions[playState.index], JSON.parse(JSON.stringify(realQ)));
+            saveCurrentDeck(true);
+            renderPlayView();
+            renderPreviewBar();
+          };
+
+          document.getElementById('closeQuickEditBtn').onclick = () => {
+            overlay.classList.add('hidden');
+            render();
+          };
+          document.getElementById('qeQText').oninput = (e) => {
+            realQ.text = e.target.value;
+            syncPreviewQuestion();
+          };
+          document.getElementById('qeQExp').oninput = (e) => {
+            realQ.explanation = e.target.value;
+            syncPreviewQuestion();
+          };
+          body.querySelectorAll('.qe-choice-input').forEach((inp) => {
+            inp.oninput = (e) => {
+              realQ.choices[Number(inp.dataset.cidx)] = e.target.value;
+              syncPreviewQuestion();
+            };
+          });
+          body.querySelectorAll('.qe-correct').forEach((btn) => {
+            btn.onclick = () => {
+              realQ.correctIndex = Number(btn.dataset.cidx);
+              syncPreviewQuestion();
+              renderQuestionQuickModal();
+            };
+          });
+          body.querySelectorAll('.qe-choice-del').forEach((btn) => {
+            btn.onclick = () => {
+              const cIdx = Number(btn.dataset.cidx);
+              realQ.choices.splice(cIdx, 1);
+              if (realQ.correctIndex >= realQ.choices.length) realQ.correctIndex = 0;
+              else if (realQ.correctIndex > cIdx) realQ.correctIndex--;
+              syncPreviewQuestion();
+              renderQuestionQuickModal();
+            };
+          });
+          const addBtn = document.getElementById('qeAddChoiceBtn');
+          if (addBtn) {
+            addBtn.onclick = () => {
+              realQ.choices.push('');
+              syncPreviewQuestion();
+              renderQuestionQuickModal();
+            };
+          }
+          body.querySelectorAll('.qe-qfont').forEach((btn) => {
+            btn.onclick = () => {
+              const t = btn.dataset.target;
+              const d = Number(btn.dataset.delta);
+              deck.fontScale[t] = Math.max(80, Math.min(160, (deck.fontScale[t] || 100) + d));
+              document.getElementById(`qe-qf-${t}`).textContent = `${deck.fontScale[t]}%`;
+              saveCurrentDeck(true);
+            };
+          });
+        };
+
+        renderQuestionQuickModal();
+      }
+    }
+
+    document.getElementById('quickEditOverlay').addEventListener('click', (e) => {
+      if (e.target.id === 'quickEditOverlay') {
+        document.getElementById('quickEditOverlay').classList.add('hidden');
+        render();
+      }
+    });
+
+    // =========================================================
+    // 11. アプリ設定モーダル（上部バーの「⚙️ アプリ設定」ボタン）
+    // =========================================================
+    async function getStorageSummaryText() {
+      try {
+        if (navigator.storage && navigator.storage.estimate) {
+          const est = await navigator.storage.estimate();
+          if (est.usage != null && est.quota != null) {
+            return `${formatBytes(est.usage)} / 上限目安 ${formatBytes(est.quota)}`;
+          }
+        }
+      } catch (e) {}
+      return 'IndexedDBに自動保存中';
+    }
+
+    async function openAppSettingsModal() {
+      const overlay = document.getElementById('appSettingsOverlay');
+      const body = document.getElementById('appSettingsBody');
+      overlay.classList.remove('hidden');
+
+      const storageText = await getStorageSummaryText();
+      let previewIconUrl = './apple-touch-icon.png';
+      if (appSettings.iconBlob) {
+        previewIconUrl = URL.createObjectURL(appSettings.iconBlob);
+        activeObjectUrls.add(previewIconUrl);
+      }
+
+      body.innerHTML = `
+        <div class="modal-header">
+          <h3 class="modal-title">⚙️ アプリ設定</h3>
+          <button type="button" class="btn btn-soft btn-sm" id="closeAppSettingsBtn">閉じる</button>
+        </div>
+
+        <div style="display:grid;gap:18px;">
+          <div>
+            <label class="field-label">左上の小さな写真（公開画面で3秒長押しするアイコン）</label>
+            <div style="display:flex;align-items:center;gap:14px;margin-top:8px;">
+              <div class="icon-setting-preview" id="modalIconPreview">
+                <img src="${previewIconUrl}" alt="" onerror="this.remove(); document.getElementById('modalIconPreview').textContent='?';" />
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <label class="btn btn-soft btn-sm" style="margin:0;">
+                  写真を選択
+                  <input type="file" id="customIconInput" class="hidden" accept="image/*" />
+                </label>
+                ${appSettings.iconBlob ? `<button type="button" class="btn btn-danger btn-sm" id="resetIconBtn">初期画像に戻す</button>` : ''}
+              </div>
+            </div>
+          </div>
+
+          <div style="padding-top:14px;border-top:1px solid var(--border);">
+            <label class="field-label">編集画面に入る4桁の暗証番号（現在: ${escapeHtml(appSettings.pin)}）</label>
+            <div style="display:flex;gap:8px;margin-top:8px;align-items:center;">
+              <input type="text" id="newPinInput" inputmode="numeric" maxlength="4" pattern="\\d{4}"
+                value="${escapeHtml(appSettings.pin)}" placeholder="例: 1234"
+                style="max-width:140px;letter-spacing:0.22em;font-weight:800;text-align:center;" />
+              <button type="button" class="btn btn-primary btn-sm" id="savePinBtn">暗証番号を保存</button>
+            </div>
+          </div>
+
+          <div style="padding-top:14px;border-top:1px solid var(--border);font-size:0.84rem;color:var(--text-muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <span>💾 ストレージ使用量: ${storageText}</span>
+            <span>検知画面: ${viewportInfo.width} × ${viewportInfo.height}px</span>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('closeAppSettingsBtn').onclick = () => overlay.classList.add('hidden');
+
+      document.getElementById('customIconInput').onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        appSettings.iconBlob = file;
+        await saveSettings();
+        showToast('左上アイコンを変更しました');
+        openAppSettingsModal();
+      };
+
+      const resetBtn = document.getElementById('resetIconBtn');
+      if (resetBtn) {
+        resetBtn.onclick = async () => {
+          appSettings.iconBlob = null;
+          await saveSettings();
+          showToast('初期アイコンに戻しました');
+          openAppSettingsModal();
+        };
+      }
+
+      document.getElementById('savePinBtn').onclick = async () => {
+        const val = document.getElementById('newPinInput').value.trim();
+        if (!/^\d{4}$/.test(val)) {
+          alert('暗証番号は半角数字4桁（例: 1234）で入力してください。');
+          return;
+        }
+        appSettings.pin = val;
+        await saveSettings();
+        showToast(`暗証番号を ${val} に変更しました`);
+        openAppSettingsModal();
+      };
+    }
+
+    document.getElementById('appSettingsOverlay').addEventListener('click', (e) => {
+      if (e.target.id === 'appSettingsOverlay') {
+        document.getElementById('appSettingsOverlay').classList.add('hidden');
+      }
+    });
+
+    // =========================================================
+    // 12. バックアップ JSON 書き出し / 読み込み
     // =========================================================
     function blobToBase64(blob) {
       return new Promise((resolve, reject) => {
@@ -2023,7 +2937,7 @@
           }
         }
         const payload = {
-          version: 1,
+          version: 2,
           exportedAt: new Date().toISOString(),
           deck,
           media: mediaBundle
@@ -2072,7 +2986,7 @@
             idMap[oldId] = newId;
           }
         }
-        const importedDeck = {
+        const importedDeck = normalizeDeck({
           ...data.deck,
           id: uid('deck'),
           updatedAt: Date.now(),
@@ -2082,7 +2996,7 @@
             mediaId: q.mediaId ? idMap[q.mediaId] || null : null,
             explanationMediaId: q.explanationMediaId ? idMap[q.explanationMediaId] || null : null
           }))
-        };
+        });
         await dbPut('decks', importedDeck);
         decks.push(importedDeck);
         currentDeckId = importedDeck.id;
@@ -2096,9 +3010,20 @@
     };
 
     // =========================================================
-    // 9. Controls & PWA Registration
+    // 13. ヘッダー操作 ＆ 初期化
     // =========================================================
-    document.getElementById('exitEditBtn').onclick = () => {
+    document.getElementById('openAppSettingsBtn').onclick = () => openAppSettingsModal();
+
+    document.getElementById('togglePreviewBtn').onclick = () => {
+      if (currentMode === 'preview') {
+        currentMode = 'edit';
+        render();
+      } else {
+        enterPreviewMode('start');
+      }
+    };
+
+    document.getElementById('exitToPublicBtn').onclick = () => {
       currentMode = 'play';
       playState.screen = 'start';
       showToast('公開画面に戻りました');
@@ -2112,23 +3037,24 @@
     };
 
     document.getElementById('newDeckBtn').onclick = async () => {
-      const newDeck = {
+      const newDeck = normalizeDeck({
         id: uid('deck'),
         title: '新しいクイズ',
         description: '',
-        updatedAt: Date.now(),
+        themeColor: '#2563eb',
+        shuffle: false,
+        sound: true,
+        fontScale: { question: 100, choice: 100, other: 100 },
         questions: [
           {
             id: uid('q'),
             text: '',
-            mediaId: null,
             choices: ['', '', '', ''],
             correctIndex: 0,
-            explanation: '',
-            explanationMediaId: null
+            explanation: ''
           }
         ]
-      };
+      });
       await dbPut('decks', newDeck);
       decks.push(newDeck);
       currentDeckId = newDeck.id;
@@ -2159,18 +3085,13 @@
     };
 
     async function registerPWA() {
-      const statusEl = document.getElementById('offlineStatus');
+      const dot = document.getElementById('offlineDot');
       if ('serviceWorker' in navigator) {
         try {
           await navigator.serviceWorker.register('./sw.js');
           await navigator.serviceWorker.ready;
-          statusEl.textContent = 'オフラインOK';
-          statusEl.classList.add('ready');
-        } catch (err) {
-          statusEl.textContent = 'ローカル動作';
-        }
-      } else {
-        statusEl.textContent = 'オフライン非対応';
+          dot.classList.add('ready');
+        } catch (err) {}
       }
       if (navigator.storage && navigator.storage.persist) {
         navigator.storage.persist().catch(() => {});
@@ -2178,9 +3099,11 @@
     }
 
     async function init() {
+      detectAndAdaptScreen();
       await openDB();
       await loadSettings();
-      decks = await dbGetAll('decks');
+      const rawDecks = await dbGetAll('decks');
+      decks = rawDecks.map(normalizeDeck);
       if (decks.length === 0) {
         const sample = createSampleDeck();
         await dbPut('decks', sample);

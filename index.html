@@ -1,0 +1,2198 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>オフラインクイズ</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="オフラインクイズ" />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --success: #16a34a;
+      --success-soft: #f0fdf4;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --radius: 16px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: env(safe-area-inset-bottom, 24px);
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(env(safe-area-inset-top, 0px) + 10px) 16px 10px;
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 44px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--text);
+    }
+
+    /* 左上の隠し長押しアイコン */
+    .secret-icon-btn {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      padding: 2px;
+      border: none;
+      background: transparent;
+      border-radius: 12px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: none;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+    }
+
+    .secret-icon-inner {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      overflow: hidden;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+      font-weight: 900;
+      pointer-events: none;
+    }
+
+    .secret-icon-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+      -webkit-user-drag: none;
+    }
+
+    .hold-ring {
+      position: absolute;
+      inset: 0;
+      width: 40px;
+      height: 40px;
+      transform: rotate(-90deg);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .hold-ring.active {
+      opacity: 1;
+    }
+
+    .hold-ring circle {
+      fill: none;
+      stroke: var(--primary);
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-dasharray: 113.1;
+      stroke-dashoffset: 113.1;
+    }
+
+    .offline-pill {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .offline-pill.ready {
+      background: var(--success-soft);
+      border-color: #bbf7d0;
+      color: var(--success);
+    }
+
+    .edit-badge {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 960px;
+      margin: 20px auto;
+      padding: 0 16px 40px;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 11px 18px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease;
+      font-family: inherit;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-soft {
+      background: var(--surface-soft);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: #fecaca;
+      color: var(--danger);
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      border-radius: 9px;
+    }
+
+    .btn-lg {
+      padding: 15px 28px;
+      font-size: 1.1rem;
+      border-radius: 14px;
+    }
+
+    /* Quiz Set Selector Bar */
+    .deck-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .deck-select-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    select, input[type="text"], input[type="password"], textarea {
+      font-family: inherit;
+      font-size: 1rem;
+      color: var(--text);
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      width: 100%;
+      transition: border-color 0.15s ease;
+    }
+
+    select:focus, input[type="text"]:focus, input[type="password"]:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 76px;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    /* Admin Settings Box in Edit Mode */
+    details.settings-accordion summary {
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--primary);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    details.settings-accordion summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (min-width: 640px) {
+      .settings-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .icon-setting-preview {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .icon-setting-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Editor Specific */
+    .editor-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .editor-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .storage-info {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .question-card {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .q-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .q-badge {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+    }
+
+    .q-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .media-box {
+      margin: 12px 0;
+      padding: 14px;
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 12px;
+      background: var(--surface-soft);
+    }
+
+    .media-box-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .media-preview {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .media-preview img {
+      max-width: 100%;
+      max-height: 320px;
+      border-radius: 12px;
+      object-fit: contain;
+      background: #0f172a;
+    }
+
+    .media-preview video {
+      width: 100%;
+      max-height: 360px;
+      border-radius: 12px;
+      background: #000;
+    }
+
+    .media-preview audio {
+      width: 100%;
+      max-width: 480px;
+    }
+
+    .media-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .choice-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .choice-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .correct-toggle {
+      flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .correct-toggle.is-correct {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    /* Play Mode */
+    .play-start-card {
+      text-align: center;
+      padding: 40px 24px;
+    }
+
+    .play-title {
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin: 0 0 10px;
+    }
+
+    .play-desc {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      margin: 0 0 24px;
+      white-space: pre-wrap;
+    }
+
+    .play-options {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 26px;
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-pill input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+    }
+
+    .progress-wrap {
+      margin-bottom: 18px;
+    }
+
+    .progress-text {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      height: 10px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .play-question-text {
+      font-size: 1.35rem;
+      font-weight: 800;
+      line-height: 1.5;
+      margin: 0 0 18px;
+      white-space: pre-wrap;
+    }
+
+    .play-media-wrap {
+      margin: 0 0 20px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .play-media-wrap img {
+      max-width: 100%;
+      max-height: 400px;
+      border-radius: 14px;
+      object-fit: contain;
+      background: #0f172a;
+    }
+
+    .play-media-wrap video {
+      width: 100%;
+      max-height: 420px;
+      border-radius: 14px;
+      background: #000;
+    }
+
+    .play-media-wrap audio {
+      width: 100%;
+      max-width: 520px;
+    }
+
+    .play-choices {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 680px) {
+      .play-choices.two-col {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .play-choice-btn {
+      text-align: left;
+      padding: 18px 20px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .play-choice-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .play-choice-btn:disabled {
+      cursor: default;
+    }
+
+    .play-choice-btn.correct {
+      border-color: var(--success);
+      background: var(--success-soft);
+      color: #14532d;
+    }
+
+    .play-choice-btn.wrong {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+      color: #7f1d1d;
+    }
+
+    .choice-index {
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--bg);
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    .play-choice-btn.correct .choice-index {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .play-choice-btn.wrong .choice-index {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .feedback-box {
+      margin-top: 20px;
+      padding: 18px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+    }
+
+    .feedback-box.correct {
+      border-color: #86efac;
+      background: var(--success-soft);
+    }
+
+    .feedback-box.wrong {
+      border-color: #fca5a5;
+      background: var(--danger-soft);
+    }
+
+    .feedback-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin: 0 0 8px;
+    }
+
+    .feedback-exp {
+      margin: 0 0 12px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    .result-score {
+      font-size: 3rem;
+      font-weight: 900;
+      color: var(--primary);
+      margin: 10px 0;
+    }
+
+    .review-item {
+      text-align: left;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      margin-bottom: 10px;
+    }
+
+    /* 4-Digit PIN Modal Popup */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: grid;
+      place-items: center;
+      padding: 16px;
+    }
+
+    .pin-modal {
+      width: 100%;
+      max-width: 340px;
+      background: var(--surface);
+      border-radius: 22px;
+      padding: 24px 22px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+      text-align: center;
+    }
+
+    .pin-modal-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin: 0 0 6px;
+    }
+
+    .pin-modal-sub {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin: 0 0 18px;
+    }
+
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+
+    .pin-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid #94a3b8;
+      background: transparent;
+      transition: all 0.12s ease;
+    }
+
+    .pin-dot.filled {
+      background: var(--primary);
+      border-color: var(--primary);
+      transform: scale(1.1);
+    }
+
+    .pin-dot.error {
+      background: var(--danger);
+      border-color: var(--danger);
+    }
+
+    .pin-error-msg {
+      min-height: 20px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--danger);
+      margin-bottom: 12px;
+    }
+
+    .pin-keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .pin-key {
+      height: 56px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      font-family: inherit;
+      transition: background 0.1s ease, transform 0.08s ease;
+    }
+
+    .pin-key:active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      transform: scale(0.96);
+    }
+
+    .pin-key.sub-key {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+
+    .shake {
+      animation: shake 0.35s ease;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 20px);
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      transition: transform 0.25s ease;
+      z-index: 999;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <!-- 左上の指定アイコン（3秒長押しで暗証番号ポップアップ） -->
+        <button id="secretIconBtn" class="secret-icon-btn" aria-label="アプリアイコン">
+          <svg class="hold-ring" id="holdRing" viewBox="0 0 40 40">
+            <circle id="holdRingCircle" cx="20" cy="20" r="18"></circle>
+          </svg>
+          <div class="secret-icon-inner" id="headerIconBox">
+            <img src="./apple-touch-icon.png" alt="" onerror="this.remove(); document.getElementById('headerIconBox').textContent='?';" />
+          </div>
+        </button>
+        <span>オフラインクイズ</span>
+        <span id="offlineStatus" class="offline-pill">確認中...</span>
+        <span id="editModeBadge" class="edit-badge hidden">編集モード</span>
+      </div>
+
+      <div>
+        <!-- 編集画面にいるときだけ表示する「公開画面へ戻る」ボタン -->
+        <button id="exitEditBtn" class="btn btn-primary btn-sm hidden">あそぶ画面へ戻る</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="deck-bar">
+      <div class="deck-select-group">
+        <select id="deckSelect" aria-label="クイズ集を選択"></select>
+      </div>
+      <div id="deckEditButtons" class="hidden" style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-soft btn-sm" id="newDeckBtn">＋ 新しいクイズ</button>
+        <button class="btn btn-danger btn-sm" id="deleteDeckBtn">このクイズを削除</button>
+      </div>
+    </div>
+
+    <!-- 公開（あそぶ）画面 -->
+    <section id="playView"></section>
+
+    <!-- 編集（つくる）画面 -->
+    <section id="editView" class="hidden"></section>
+  </main>
+
+  <!-- 4桁暗証番号ポップアップ -->
+  <div id="pinModalOverlay" class="modal-overlay hidden">
+    <div class="pin-modal" id="pinModalCard">
+      <h2 class="pin-modal-title">暗証番号を入力</h2>
+      <p class="pin-modal-sub">編集画面を開くには4桁の番号を入力してください</p>
+      <div class="pin-dots" id="pinDots">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+      </div>
+      <div class="pin-error-msg" id="pinErrorMsg"></div>
+      <div class="pin-keypad" id="pinKeypad">
+        <button type="button" class="pin-key" data-digit="1">1</button>
+        <button type="button" class="pin-key" data-digit="2">2</button>
+        <button type="button" class="pin-key" data-digit="3">3</button>
+        <button type="button" class="pin-key" data-digit="4">4</button>
+        <button type="button" class="pin-key" data-digit="5">5</button>
+        <button type="button" class="pin-key" data-digit="6">6</button>
+        <button type="button" class="pin-key" data-digit="7">7</button>
+        <button type="button" class="pin-key" data-digit="8">8</button>
+        <button type="button" class="pin-key" data-digit="9">9</button>
+        <button type="button" class="pin-key sub-key" data-action="cancel">閉じる</button>
+        <button type="button" class="pin-key" data-digit="0">0</button>
+        <button type="button" class="pin-key sub-key" data-action="back">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <input type="file" id="importFileInput" accept=".json,application/json" class="hidden" />
+
+  <script>
+    // =========================================================
+    // 1. IndexedDB Storage Engine (Quizzes + Media + Settings)
+    // =========================================================
+    const DB_NAME = 'OfflineQuizAppDB';
+    const DB_VERSION = 2;
+    let db = null;
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const database = e.target.result;
+          if (!database.objectStoreNames.contains('decks')) {
+            database.createObjectStore('decks', { keyPath: 'id' });
+          }
+          if (!database.objectStoreNames.contains('media')) {
+            database.createObjectStore('media', { keyPath: 'id' });
+          }
+          if (!database.objectStoreNames.contains('settings')) {
+            database.createObjectStore('settings', { keyPath: 'key' });
+          }
+        };
+        req.onsuccess = (e) => {
+          db = e.target.result;
+          resolve(db);
+        };
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function txStore(storeName, mode = 'readonly') {
+      return db.transaction(storeName, mode).objectStore(storeName);
+    }
+
+    function dbGetAll(storeName) {
+      return new Promise((resolve, reject) => {
+        const req = txStore(storeName).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbGet(storeName, key) {
+      return new Promise((resolve, reject) => {
+        const req = txStore(storeName).get(key);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbPut(storeName, value) {
+      return new Promise((resolve, reject) => {
+        const req = txStore(storeName, 'readwrite').put(value);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbDelete(storeName, key) {
+      return new Promise((resolve, reject) => {
+        const req = txStore(storeName, 'readwrite').delete(key);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    const activeObjectUrls = new Set();
+    let headerIconObjectUrl = null;
+
+    function revokeAllObjectUrls() {
+      for (const url of activeObjectUrls) {
+        URL.revokeObjectURL(url);
+      }
+      activeObjectUrls.clear();
+    }
+
+    async function getMediaUrl(mediaId) {
+      if (!mediaId) return null;
+      const rec = await dbGet('media', mediaId);
+      if (!rec || !rec.blob) return null;
+      const url = URL.createObjectURL(rec.blob);
+      activeObjectUrls.add(url);
+      return { ...rec, url };
+    }
+
+    async function saveMediaFile(file) {
+      const id = 'media_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+      let kind = 'image';
+      if (file.type.startsWith('video/')) kind = 'video';
+      else if (file.type.startsWith('audio/')) kind = 'audio';
+      const record = {
+        id,
+        kind,
+        mimeType: file.type || 'application/octet-stream',
+        name: file.name || 'media',
+        size: file.size || 0,
+        blob: file
+      };
+      await dbPut('media', record);
+      return id;
+    }
+
+    async function deleteMediaIfUnused(mediaId) {
+      if (!mediaId) return;
+      const allDecks = await dbGetAll('decks');
+      for (const d of allDecks) {
+        for (const q of d.questions) {
+          if (q.mediaId === mediaId || q.explanationMediaId === mediaId) {
+            return;
+          }
+        }
+      }
+      await dbDelete('media', mediaId);
+    }
+
+    // =========================================================
+    // 2. App Settings (Custom Top-Left Photo & 4-Digit PIN)
+    // =========================================================
+    let appSettings = {
+      pin: '0000',       // 初期暗証番号
+      iconBlob: null     // 未設定時は ./apple-touch-icon.png を使用
+    };
+
+    async function loadSettings() {
+      const saved = await dbGet('settings', 'config');
+      if (saved) {
+        appSettings.pin = /^\d{4}$/.test(saved.pin) ? saved.pin : '0000';
+        appSettings.iconBlob = saved.iconBlob || null;
+      }
+      refreshHeaderIcon();
+    }
+
+    async function saveSettings() {
+      await dbPut('settings', {
+        key: 'config',
+        pin: appSettings.pin,
+        iconBlob: appSettings.iconBlob
+      });
+      refreshHeaderIcon();
+    }
+
+    function getHeaderIconSrc() {
+      if (headerIconObjectUrl) {
+        URL.revokeObjectURL(headerIconObjectUrl);
+        headerIconObjectUrl = null;
+      }
+      if (appSettings.iconBlob) {
+        headerIconObjectUrl = URL.createObjectURL(appSettings.iconBlob);
+        return headerIconObjectUrl;
+      }
+      return './apple-touch-icon.png';
+    }
+
+    function refreshHeaderIcon() {
+      const box = document.getElementById('headerIconBox');
+      const src = getHeaderIconSrc();
+      box.innerHTML = '';
+      const img = document.createElement('img');
+      img.src = src;
+      img.alt = '';
+      img.onerror = () => {
+        img.remove();
+        box.textContent = '?';
+      };
+      box.appendChild(img);
+    }
+
+    // =========================================================
+    // 3. 3-Second Long-Press & 4-Digit PIN Modal
+    // =========================================================
+    const HOLD_DURATION_MS = 3000; // 3秒長押し
+    const RING_CIRCUMFERENCE = 113.1; // 2 * π * 18
+    let holdRafId = null;
+    let holdStartTime = 0;
+    let pinBuffer = '';
+    let pinLockedOut = false;
+
+    const secretIconBtn = document.getElementById('secretIconBtn');
+    const holdRing = document.getElementById('holdRing');
+    const holdRingCircle = document.getElementById('holdRingCircle');
+
+    function cancelSecretHold() {
+      if (holdRafId) {
+        cancelAnimationFrame(holdRafId);
+        holdRafId = null;
+      }
+      holdRing.classList.remove('active');
+      holdRingCircle.style.strokeDashoffset = RING_CIRCUMFERENCE;
+    }
+
+    secretIconBtn.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    secretIconBtn.addEventListener('pointerdown', (e) => {
+      if (currentMode === 'edit') return;
+      e.preventDefault();
+      cancelSecretHold();
+      holdStartTime = performance.now();
+
+      const tick = (now) => {
+        const elapsed = now - holdStartTime;
+        // 誤タップでは反応を見せず、0.25秒以上押し続けたときだけリングを表示
+        if (elapsed > 250) {
+          holdRing.classList.add('active');
+        }
+        const progress = Math.min(1, elapsed / HOLD_DURATION_MS);
+        holdRingCircle.style.strokeDashoffset = RING_CIRCUMFERENCE * (1 - progress);
+
+        if (elapsed >= HOLD_DURATION_MS) {
+          cancelSecretHold();
+          openPinModal();
+          return;
+        }
+        holdRafId = requestAnimationFrame(tick);
+      };
+      holdRafId = requestAnimationFrame(tick);
+    });
+
+    secretIconBtn.addEventListener('pointerup', cancelSecretHold);
+    secretIconBtn.addEventListener('pointerleave', cancelSecretHold);
+    secretIconBtn.addEventListener('pointercancel', cancelSecretHold);
+
+    function openPinModal() {
+      pinBuffer = '';
+      pinLockedOut = false;
+      document.getElementById('pinErrorMsg').textContent = '';
+      updatePinDots(false);
+      document.getElementById('pinModalOverlay').classList.remove('hidden');
+    }
+
+    function closePinModal() {
+      document.getElementById('pinModalOverlay').classList.add('hidden');
+      pinBuffer = '';
+    }
+
+    function updatePinDots(isError = false) {
+      const dots = document.querySelectorAll('#pinDots .pin-dot');
+      dots.forEach((dot, idx) => {
+        dot.classList.toggle('filled', idx < pinBuffer.length);
+        dot.classList.toggle('error', isError);
+      });
+    }
+
+    function handlePinDigit(digit) {
+      if (pinLockedOut || pinBuffer.length >= 4) return;
+      document.getElementById('pinErrorMsg').textContent = '';
+      pinBuffer += digit;
+      updatePinDots(false);
+
+      if (pinBuffer.length === 4) {
+        if (pinBuffer === appSettings.pin) {
+          closePinModal();
+          currentMode = 'edit';
+          showToast('編集モードに入りました');
+          render();
+        } else {
+          pinLockedOut = true;
+          updatePinDots(true);
+          document.getElementById('pinErrorMsg').textContent = '暗証番号が違います';
+          const card = document.getElementById('pinModalCard');
+          card.classList.remove('shake');
+          void card.offsetWidth;
+          card.classList.add('shake');
+          playTone(false);
+          setTimeout(() => {
+            pinBuffer = '';
+            pinLockedOut = false;
+            updatePinDots(false);
+          }, 480);
+        }
+      }
+    }
+
+    document.getElementById('pinKeypad').addEventListener('click', (e) => {
+      const btn = e.target.closest('.pin-key');
+      if (!btn) return;
+      if (btn.dataset.digit !== undefined) {
+        handlePinDigit(btn.dataset.digit);
+      } else if (btn.dataset.action === 'back') {
+        if (!pinLockedOut && pinBuffer.length > 0) {
+          pinBuffer = pinBuffer.slice(0, -1);
+          updatePinDots(false);
+        }
+      } else if (btn.dataset.action === 'cancel') {
+        closePinModal();
+      }
+    });
+
+    document.getElementById('pinModalOverlay').addEventListener('click', (e) => {
+      if (e.target.id === 'pinModalOverlay') closePinModal();
+    });
+
+    // PCやiPad外付けキーボードからの入力にも対応
+    window.addEventListener('keydown', (e) => {
+      const modalOpen = !document.getElementById('pinModalOverlay').classList.contains('hidden');
+      if (!modalOpen) return;
+      if (/^\d$/.test(e.key)) {
+        e.preventDefault();
+        handlePinDigit(e.key);
+      } else if (e.key === 'Backspace') {
+        e.preventDefault();
+        if (!pinLockedOut && pinBuffer.length > 0) {
+          pinBuffer = pinBuffer.slice(0, -1);
+          updatePinDots(false);
+        }
+      } else if (e.key === 'Escape') {
+        closePinModal();
+      }
+    });
+
+    // =========================================================
+    // 4. App State & Utilities
+    // =========================================================
+    let decks = [];
+    let currentDeckId = null;
+    let currentMode = 'play'; // 'play' | 'edit'
+    let soundEnabled = true;
+    let shuffleEnabled = false;
+
+    let playState = {
+      screen: 'start',
+      questions: [],
+      index: 0,
+      selectedIndex: null,
+      score: 0,
+      history: []
+    };
+
+    function uid(prefix = 'id') {
+      return prefix + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+    }
+
+    function escapeHtml(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes) return '0 B';
+      const units = ['B', 'KB', 'MB', 'GB'];
+      let i = 0;
+      let val = bytes;
+      while (val >= 1024 && i < units.length - 1) {
+        val /= 1024;
+        i++;
+      }
+      return val.toFixed(i === 0 ? 0 : 1) + ' ' + units[i];
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    let audioCtx = null;
+    function playTone(isCorrect) {
+      if (!soundEnabled) return;
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx) audioCtx = new AudioContext();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        if (isCorrect) {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(660, now);
+          osc.frequency.setValueAtTime(880, now + 0.11);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.start(now);
+          osc.stop(now + 0.36);
+        } else {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.setValueAtTime(170, now + 0.14);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        }
+      } catch (e) {}
+    }
+
+    function stopAllPlayingMedia() {
+      document.querySelectorAll('video, audio').forEach((el) => {
+        try {
+          el.pause();
+          el.currentTime = 0;
+        } catch (e) {}
+      });
+    }
+
+    function getCurrentDeck() {
+      return decks.find((d) => d.id === currentDeckId) || decks[0] || null;
+    }
+
+    function createSampleDeck() {
+      return {
+        id: uid('deck'),
+        title: 'サンプルクイズ',
+        description: '左上のアイコンを3秒長押しして暗証番号（初期値 0000）を入力すると、編集画面に入れます。',
+        updatedAt: Date.now(),
+        questions: [
+          {
+            id: uid('q'),
+            text: '編集画面を開くための操作はどれでしょう？',
+            mediaId: null,
+            choices: ['左上のアイコンを3秒長押しして4桁の暗証番号を入力', '画面を3回タップ'],
+            correctIndex: 0,
+            explanation: '編集画面の中の「アプリ設定」から、左上の写真アイコンや4桁の暗証番号を自由に変更できます。',
+            explanationMediaId: null
+          }
+        ]
+      };
+    }
+
+    async function saveCurrentDeck(silent = false) {
+      const deck = getCurrentDeck();
+      if (!deck) return;
+      deck.updatedAt = Date.now();
+      await dbPut('decks', deck);
+      renderDeckSelector();
+      if (!silent) showToast('保存しました');
+    }
+
+    // =========================================================
+    // 5. Rendering
+    // =========================================================
+    function renderDeckSelector() {
+      const select = document.getElementById('deckSelect');
+      select.innerHTML = decks
+        .map(
+          (d) =>
+            `<option value="${d.id}" ${d.id === currentDeckId ? 'selected' : ''}>${escapeHtml(
+              d.title || '無題のクイズ'
+            )} (${d.questions.length}問)</option>`
+        )
+        .join('');
+      document.getElementById('deckEditButtons').classList.toggle('hidden', currentMode !== 'edit');
+      // 公開画面でクイズ集が1つしかない場合はセレクトバー自体を隠してすっきり表示
+      document.querySelector('.deck-bar').classList.toggle('hidden', currentMode === 'play' && decks.length <= 1);
+    }
+
+    function buildMediaElementHtml(mediaRec) {
+      if (!mediaRec) return '';
+      if (mediaRec.kind === 'image') {
+        return `<img src="${mediaRec.url}" alt="${escapeHtml(mediaRec.name)}" />`;
+      }
+      if (mediaRec.kind === 'video') {
+        return `<video src="${mediaRec.url}" controls playsinline webkit-playsinline preload="metadata"></video>`;
+      }
+      if (mediaRec.kind === 'audio') {
+        return `<audio src="${mediaRec.url}" controls preload="metadata"></audio>`;
+      }
+      return '';
+    }
+
+    async function render() {
+      stopAllPlayingMedia();
+      revokeAllObjectUrls();
+      renderDeckSelector();
+
+      const isEdit = currentMode === 'edit';
+      document.getElementById('playView').classList.toggle('hidden', isEdit);
+      document.getElementById('editView').classList.toggle('hidden', !isEdit);
+      document.getElementById('exitEditBtn').classList.toggle('hidden', !isEdit);
+      document.getElementById('editModeBadge').classList.toggle('hidden', !isEdit);
+
+      if (!isEdit) {
+        await renderPlayView();
+      } else {
+        await renderEditView();
+      }
+    }
+
+    // =========================================================
+    // 6. PLAY VIEW
+    // =========================================================
+    async function renderPlayView() {
+      const root = document.getElementById('playView');
+      const deck = getCurrentDeck();
+      if (!deck) {
+        root.innerHTML = `<div class="card play-start-card"><p>クイズがありません。</p></div>`;
+        return;
+      }
+
+      if (playState.screen === 'start') {
+        root.innerHTML = `
+          <div class="card play-start-card">
+            <h1 class="play-title">${escapeHtml(deck.title || '無題のクイズ')}</h1>
+            <p class="play-desc">${escapeHtml(deck.description || '')}</p>
+            <div style="margin-bottom:20px; font-weight:700; color:var(--primary);">全 ${deck.questions.length} 問</div>
+            <div class="play-options">
+              <label class="toggle-pill">
+                <input type="checkbox" id="shuffleToggle" ${shuffleEnabled ? 'checked' : ''} />
+                出題順をシャッフル
+              </label>
+              <label class="toggle-pill">
+                <input type="checkbox" id="soundToggle" ${soundEnabled ? 'checked' : ''} />
+                効果音（ピンポン/ブブー）
+              </label>
+            </div>
+            <button class="btn btn-primary btn-lg" id="startQuizBtn" ${deck.questions.length === 0 ? 'disabled' : ''}>
+              クイズをスタート
+            </button>
+          </div>
+        `;
+        document.getElementById('shuffleToggle').onchange = (e) => (shuffleEnabled = e.target.checked);
+        document.getElementById('soundToggle').onchange = (e) => (soundEnabled = e.target.checked);
+        document.getElementById('startQuizBtn').onclick = () => {
+          const list = deck.questions.map((q) => ({ ...q }));
+          if (shuffleEnabled) {
+            for (let i = list.length - 1; i > 0; i--) {
+              const j = Math.floor(Math.random() * (i + 1));
+              [list[i], list[j]] = [list[j], list[i]];
+            }
+          }
+          playState = {
+            screen: 'question',
+            questions: list,
+            index: 0,
+            selectedIndex: null,
+            score: 0,
+            history: []
+          };
+          render();
+        };
+        return;
+      }
+
+      if (playState.screen === 'question') {
+        const q = playState.questions[playState.index];
+        const total = playState.questions.length;
+        const pct = Math.round(((playState.index + (playState.selectedIndex !== null ? 1 : 0)) / total) * 100);
+        const qMedia = await getMediaUrl(q.mediaId);
+        const expMedia = playState.selectedIndex !== null ? await getMediaUrl(q.explanationMediaId) : null;
+        const answered = playState.selectedIndex !== null;
+        const isCorrect = answered && playState.selectedIndex === q.correctIndex;
+        const labels = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+        root.innerHTML = `
+          <div class="card">
+            <div class="progress-wrap">
+              <div class="progress-text">
+                <span>第 ${playState.index + 1} 問 / 全 ${total} 問</span>
+                <span>スコア: ${playState.score}</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width:${pct}%"></div>
+              </div>
+            </div>
+
+            ${qMedia ? `<div class="play-media-wrap">${buildMediaElementHtml(qMedia)}</div>` : ''}
+            <div class="play-question-text">${escapeHtml(q.text || '（問題文なし）')}</div>
+
+            <div class="play-choices ${q.choices.length >= 4 ? 'two-col' : ''}">
+              ${q.choices
+                .map((choice, idx) => {
+                  let cls = '';
+                  if (answered) {
+                    if (idx === q.correctIndex) cls = 'correct';
+                    else if (idx === playState.selectedIndex) cls = 'wrong';
+                  }
+                  return `
+                    <button class="play-choice-btn ${cls}" data-idx="${idx}" ${answered ? 'disabled' : ''}>
+                      <span class="choice-index">${labels[idx] || idx + 1}</span>
+                      <span>${escapeHtml(choice || `選択肢 ${idx + 1}`)}</span>
+                    </button>
+                  `;
+                })
+                .join('')}
+            </div>
+
+            ${
+              answered
+                ? `
+              <div class="feedback-box ${isCorrect ? 'correct' : 'wrong'}">
+                <div class="feedback-title">${isCorrect ? '⭕ 正解！' : '❌ ざんねん！'}</div>
+                ${
+                  !isCorrect
+                    ? `<div style="font-weight:700;margin-bottom:8px;">正解：${escapeHtml(
+                        q.choices[q.correctIndex] || ''
+                      )}</div>`
+                    : ''
+                }
+                ${q.explanation ? `<p class="feedback-exp">${escapeHtml(q.explanation)}</p>` : ''}
+                ${expMedia ? `<div class="play-media-wrap" style="margin-top:10px;">${buildMediaElementHtml(expMedia)}</div>` : ''}
+                <div style="text-align:right;margin-top:12px;">
+                  <button class="btn btn-primary" id="nextQuestionBtn">
+                    ${playState.index + 1 < total ? '次の問題へ →' : '結果を見る →'}
+                  </button>
+                </div>
+              </div>
+            `
+                : ''
+            }
+          </div>
+        `;
+
+        if (!answered) {
+          root.querySelectorAll('.play-choice-btn').forEach((btn) => {
+            btn.onclick = () => {
+              const idx = Number(btn.dataset.idx);
+              const ok = idx === q.correctIndex;
+              playState.selectedIndex = idx;
+              if (ok) playState.score++;
+              playState.history.push({
+                question: q.text,
+                selected: q.choices[idx],
+                correct: q.choices[q.correctIndex],
+                isCorrect: ok
+              });
+              playTone(ok);
+              render();
+            };
+          });
+        } else {
+          document.getElementById('nextQuestionBtn').onclick = () => {
+            if (playState.index + 1 < total) {
+              playState.index++;
+              playState.selectedIndex = null;
+            } else {
+              playState.screen = 'result';
+            }
+            render();
+          };
+        }
+        return;
+      }
+
+      if (playState.screen === 'result') {
+        const total = playState.questions.length;
+        const rate = total ? Math.round((playState.score / total) * 100) : 0;
+        let msg = 'おつかれさまでした！';
+        if (rate === 100) msg = 'パーフェクト！全問正解です！';
+        else if (rate >= 80) msg = 'すばらしい成績です！';
+
+        root.innerHTML = `
+          <div class="card play-start-card">
+            <div style="font-weight:700;color:var(--text-muted);">結果発表</div>
+            <div class="result-score">${playState.score} / ${total}</div>
+            <div style="font-size:1.15rem;font-weight:800;margin-bottom:20px;">正答率 ${rate}% — ${msg}</div>
+            <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:24px;">
+              <button class="btn btn-primary btn-lg" id="retryBtn">もういちど挑戦</button>
+              <button class="btn btn-soft btn-lg" id="backToStartBtn">タイトルへ戻る</button>
+            </div>
+            <div style="text-align:left;font-weight:800;margin-bottom:10px;">ふりかえり</div>
+            ${playState.history
+              .map(
+                (h, i) => `
+              <div class="review-item">
+                <div style="font-weight:800;margin-bottom:4px;">
+                  ${h.isCorrect ? '⭕' : '❌'} Q${i + 1}. ${escapeHtml(h.question)}
+                </div>
+                <div style="font-size:0.9rem;color:var(--text-muted);">
+                  あなたの回答：${escapeHtml(h.selected)}
+                  ${!h.isCorrect ? ` ／ 正解：<strong>${escapeHtml(h.correct)}</strong>` : ''}
+                </div>
+              </div>
+            `
+              )
+              .join('')}
+          </div>
+        `;
+        document.getElementById('retryBtn').onclick = () => {
+          playState.screen = 'start';
+          render();
+          document.getElementById('startQuizBtn')?.click();
+        };
+        document.getElementById('backToStartBtn').onclick = () => {
+          playState.screen = 'start';
+          render();
+        };
+      }
+    }
+
+    // =========================================================
+    // 7. EDIT VIEW
+    // =========================================================
+    async function getStorageSummaryText() {
+      try {
+        if (navigator.storage && navigator.storage.estimate) {
+          const est = await navigator.storage.estimate();
+          if (est.usage != null && est.quota != null) {
+            return `端末内の使用量: ${formatBytes(est.usage)} / 上限目安 ${formatBytes(est.quota)}`;
+          }
+        }
+      } catch (e) {}
+      return 'IndexedDBに自動保存中';
+    }
+
+    async function renderEditView() {
+      const root = document.getElementById('editView');
+      const deck = getCurrentDeck();
+      if (!deck) return;
+
+      const storageText = await getStorageSummaryText();
+      let previewIconUrl = './apple-touch-icon.png';
+      if (appSettings.iconBlob) {
+        previewIconUrl = URL.createObjectURL(appSettings.iconBlob);
+        activeObjectUrls.add(previewIconUrl);
+      }
+
+      const mediaMap = {};
+      for (const q of deck.questions) {
+        if (q.mediaId) mediaMap[q.mediaId] = await getMediaUrl(q.mediaId);
+        if (q.explanationMediaId) mediaMap[q.explanationMediaId] = await getMediaUrl(q.explanationMediaId);
+      }
+
+      root.innerHTML = `
+        <!-- アプリ設定（左上アイコン写真・4桁暗証番号） -->
+        <div class="card">
+          <details class="settings-accordion">
+            <summary>
+              <span>⚙️ アプリ設定（左上アイコン写真・暗証番号の変更）</span>
+              <span style="font-size:0.82rem;color:var(--text-muted);">タップで開く ▾</span>
+            </summary>
+            <div class="settings-grid">
+              <div>
+                <label class="field-label">左上の小さな写真（3秒長押しアイコン）</label>
+                <div style="display:flex;align-items:center;gap:12px;margin-top:8px;">
+                  <div class="icon-setting-preview" id="settingIconPreview">
+                    <img src="${previewIconUrl}" alt="" onerror="this.remove(); document.getElementById('settingIconPreview').textContent='?';" />
+                  </div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <label class="btn btn-soft btn-sm" style="margin:0;">
+                      写真を選択
+                      <input type="file" id="customIconInput" class="hidden" accept="image/*" />
+                    </label>
+                    ${appSettings.iconBlob ? `<button type="button" class="btn btn-danger btn-sm" id="resetIconBtn">初期画像に戻す</button>` : ''}
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label class="field-label">4桁の暗証番号（現在: ${escapeHtml(appSettings.pin)}）</label>
+                <div style="display:flex;gap:8px;margin-top:8px;">
+                  <input type="text" id="newPinInput" inputmode="numeric" maxlength="4" pattern="\\d{4}" value="${escapeHtml(appSettings.pin)}" placeholder="例: 1234" style="max-width:140px;letter-spacing:0.2em;font-weight:800;text-align:center;" />
+                  <button type="button" class="btn btn-primary btn-sm" id="savePinBtn">番号を保存</button>
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <div class="card">
+          <div class="editor-meta-grid">
+            <div>
+              <label class="field-label">クイズのタイトル</label>
+              <input type="text" id="deckTitleInput" value="${escapeHtml(deck.title)}" placeholder="例：理科・動物クイズ" />
+            </div>
+            <div>
+              <label class="field-label">説明文（スタート画面に表示）</label>
+              <textarea id="deckDescInput" placeholder="クイズの説明やルールを入力...">${escapeHtml(deck.description || '')}</textarea>
+            </div>
+          </div>
+
+          <div class="editor-toolbar">
+            <div class="storage-info">
+              <span>💾 ${storageText}</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-soft btn-sm" id="exportDeckBtn">📤 バックアップ書き出し (JSON)</button>
+              <button class="btn btn-soft btn-sm" id="importDeckBtn">📥 バックアップ読み込み</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="questionsContainer">
+          ${deck.questions
+            .map((q, qIdx) => {
+              const qMedia = q.mediaId ? mediaMap[q.mediaId] : null;
+              const expMedia = q.explanationMediaId ? mediaMap[q.explanationMediaId] : null;
+              return `
+                <div class="question-card" data-qidx="${qIdx}">
+                  <div class="q-card-header">
+                    <span class="q-badge">問題 ${qIdx + 1}</span>
+                    <div class="q-actions">
+                      <button class="btn btn-soft btn-sm q-move-up" ${qIdx === 0 ? 'disabled' : ''}>↑</button>
+                      <button class="btn btn-soft btn-sm q-move-down" ${qIdx === deck.questions.length - 1 ? 'disabled' : ''}>↓</button>
+                      <button class="btn btn-soft btn-sm q-dup">複製</button>
+                      <button class="btn btn-danger btn-sm q-del">削除</button>
+                    </div>
+                  </div>
+
+                  <label class="field-label">問題文</label>
+                  <textarea class="q-text-input" placeholder="問題文を入力...">${escapeHtml(q.text)}</textarea>
+
+                  <div class="media-box">
+                    <div class="media-box-header">
+                      <span style="font-size:0.88rem;font-weight:700;">📎 問題メディア（画像・動画・音声）</span>
+                      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                        <label class="btn btn-soft btn-sm" style="margin:0;">
+                          ファイルを選択
+                          <input type="file" class="q-media-input hidden" accept="image/*,video/*,audio/*" />
+                        </label>
+                        ${qMedia ? `<button class="btn btn-danger btn-sm q-media-remove">メディア削除</button>` : ''}
+                      </div>
+                    </div>
+                    ${
+                      qMedia
+                        ? `
+                      <div class="media-preview">
+                        ${buildMediaElementHtml(qMedia)}
+                        <div class="media-meta">${escapeHtml(qMedia.name)} (${formatBytes(qMedia.size)})</div>
+                      </div>
+                    `
+                        : `<div style="font-size:0.82rem;color:var(--text-muted);margin-top:6px;">未設定（写真・動画・録音ファイルを追加できます）</div>`
+                    }
+                  </div>
+
+                  <label class="field-label" style="margin-top:12px;">選択肢（左のボタンをタップして正解を指定）</label>
+                  <div class="choice-list">
+                    ${q.choices
+                      .map(
+                        (c, cIdx) => `
+                      <div class="choice-row">
+                        <button class="correct-toggle ${q.correctIndex === cIdx ? 'is-correct' : ''}" data-cidx="${cIdx}">
+                          ${q.correctIndex === cIdx ? '正解' : cIdx + 1}
+                        </button>
+                        <input type="text" class="choice-input" data-cidx="${cIdx}" value="${escapeHtml(c)}" placeholder="選択肢 ${cIdx + 1}" />
+                        ${
+                          q.choices.length > 2
+                            ? `<button class="btn btn-soft btn-sm choice-del" data-cidx="${cIdx}">✕</button>`
+                            : ''
+                        }
+                      </div>
+                    `
+                      )
+                      .join('')}
+                  </div>
+                  ${
+                    q.choices.length < 6
+                      ? `<button class="btn btn-soft btn-sm add-choice-btn">＋ 選択肢を追加</button>`
+                      : ''
+                  }
+
+                  <div style="margin-top:14px;">
+                    <label class="field-label">解説（回答後に表示・任意）</label>
+                    <textarea class="q-exp-input" placeholder="正解の理由や補足を入力...">${escapeHtml(q.explanation || '')}</textarea>
+                  </div>
+
+                  <div class="media-box">
+                    <div class="media-box-header">
+                      <span style="font-size:0.88rem;font-weight:700;">📎 解説メディア（画像・動画・音声・任意）</span>
+                      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                        <label class="btn btn-soft btn-sm" style="margin:0;">
+                          ファイルを選択
+                          <input type="file" class="q-exp-media-input hidden" accept="image/*,video/*,audio/*" />
+                        </label>
+                        ${expMedia ? `<button class="btn btn-danger btn-sm q-exp-media-remove">メディア削除</button>` : ''}
+                      </div>
+                    </div>
+                    ${
+                      expMedia
+                        ? `
+                      <div class="media-preview">
+                        ${buildMediaElementHtml(expMedia)}
+                        <div class="media-meta">${escapeHtml(expMedia.name)} (${formatBytes(expMedia.size)})</div>
+                      </div>
+                    `
+                        : ''
+                    }
+                  </div>
+                </div>
+              `;
+            })
+            .join('')}
+        </div>
+
+        <button class="btn btn-primary btn-lg" id="addQuestionBtn" style="width:100%;">＋ 問題を追加する</button>
+      `;
+
+      // 設定：左上アイコン写真の変更
+      document.getElementById('customIconInput').onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        appSettings.iconBlob = file;
+        await saveSettings();
+        showToast('左上アイコンを変更しました');
+        render();
+      };
+
+      const resetIconBtn = document.getElementById('resetIconBtn');
+      if (resetIconBtn) {
+        resetIconBtn.onclick = async () => {
+          appSettings.iconBlob = null;
+          await saveSettings();
+          showToast('初期アイコンに戻しました');
+          render();
+        };
+      }
+
+      // 設定：4桁暗証番号の変更
+      document.getElementById('savePinBtn').onclick = async () => {
+        const val = document.getElementById('newPinInput').value.trim();
+        if (!/^\d{4}$/.test(val)) {
+          alert('暗証番号は半角数字4桁（例: 1234）で入力してください。');
+          return;
+        }
+        appSettings.pin = val;
+        await saveSettings();
+        showToast(`暗証番号を ${val} に変更しました`);
+        render();
+      };
+
+      // クイズ基本情報
+      document.getElementById('deckTitleInput').oninput = (e) => {
+        deck.title = e.target.value;
+        saveCurrentDeck(true);
+      };
+      document.getElementById('deckDescInput').oninput = (e) => {
+        deck.description = e.target.value;
+        saveCurrentDeck(true);
+      };
+
+      document.getElementById('exportDeckBtn').onclick = () => exportDeckWithMedia(deck);
+      document.getElementById('importDeckBtn').onclick = () => document.getElementById('importFileInput').click();
+
+      document.getElementById('addQuestionBtn').onclick = async () => {
+        deck.questions.push({
+          id: uid('q'),
+          text: '',
+          mediaId: null,
+          choices: ['', '', '', ''],
+          correctIndex: 0,
+          explanation: '',
+          explanationMediaId: null
+        });
+        await saveCurrentDeck(true);
+        await render();
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+      };
+
+      root.querySelectorAll('.question-card').forEach((card) => {
+        const qIdx = Number(card.dataset.qidx);
+        const q = deck.questions[qIdx];
+
+        card.querySelector('.q-text-input').oninput = (e) => {
+          q.text = e.target.value;
+          saveCurrentDeck(true);
+        };
+        card.querySelector('.q-exp-input').oninput = (e) => {
+          q.explanation = e.target.value;
+          saveCurrentDeck(true);
+        };
+
+        card.querySelector('.q-move-up').onclick = async () => {
+          if (qIdx === 0) return;
+          [deck.questions[qIdx - 1], deck.questions[qIdx]] = [deck.questions[qIdx], deck.questions[qIdx - 1]];
+          await saveCurrentDeck(true);
+          render();
+        };
+        card.querySelector('.q-move-down').onclick = async () => {
+          if (qIdx >= deck.questions.length - 1) return;
+          [deck.questions[qIdx + 1], deck.questions[qIdx]] = [deck.questions[qIdx], deck.questions[qIdx + 1]];
+          await saveCurrentDeck(true);
+          render();
+        };
+        card.querySelector('.q-dup').onclick = async () => {
+          const copy = JSON.parse(JSON.stringify(q));
+          copy.id = uid('q');
+          deck.questions.splice(qIdx + 1, 0, copy);
+          await saveCurrentDeck();
+          render();
+        };
+        card.querySelector('.q-del').onclick = async () => {
+          if (!confirm(`問題 ${qIdx + 1} を削除しますか？`)) return;
+          const removed = deck.questions.splice(qIdx, 1)[0];
+          await saveCurrentDeck();
+          await deleteMediaIfUnused(removed.mediaId);
+          await deleteMediaIfUnused(removed.explanationMediaId);
+          render();
+        };
+
+        card.querySelector('.q-media-input').onchange = async (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const oldId = q.mediaId;
+          showToast('メディアを保存中...');
+          q.mediaId = await saveMediaFile(file);
+          await saveCurrentDeck();
+          if (oldId) await deleteMediaIfUnused(oldId);
+          render();
+        };
+        const rmMediaBtn = card.querySelector('.q-media-remove');
+        if (rmMediaBtn) {
+          rmMediaBtn.onclick = async () => {
+            const oldId = q.mediaId;
+            q.mediaId = null;
+            await saveCurrentDeck();
+            await deleteMediaIfUnused(oldId);
+            render();
+          };
+        }
+
+        card.querySelector('.q-exp-media-input').onchange = async (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const oldId = q.explanationMediaId;
+          showToast('解説メディアを保存中...');
+          q.explanationMediaId = await saveMediaFile(file);
+          await saveCurrentDeck();
+          if (oldId) await deleteMediaIfUnused(oldId);
+          render();
+        };
+        const rmExpMediaBtn = card.querySelector('.q-exp-media-remove');
+        if (rmExpMediaBtn) {
+          rmExpMediaBtn.onclick = async () => {
+            const oldId = q.explanationMediaId;
+            q.explanationMediaId = null;
+            await saveCurrentDeck();
+            await deleteMediaIfUnused(oldId);
+            render();
+          };
+        }
+
+        card.querySelectorAll('.correct-toggle').forEach((btn) => {
+          btn.onclick = async () => {
+            q.correctIndex = Number(btn.dataset.cidx);
+            await saveCurrentDeck(true);
+            render();
+          };
+        });
+        card.querySelectorAll('.choice-input').forEach((inp) => {
+          inp.oninput = (e) => {
+            q.choices[Number(inp.dataset.cidx)] = e.target.value;
+            saveCurrentDeck(true);
+          };
+        });
+        card.querySelectorAll('.choice-del').forEach((btn) => {
+          btn.onclick = async () => {
+            const cIdx = Number(btn.dataset.cidx);
+            q.choices.splice(cIdx, 1);
+            if (q.correctIndex >= q.choices.length) q.correctIndex = 0;
+            else if (q.correctIndex > cIdx) q.correctIndex--;
+            await saveCurrentDeck(true);
+            render();
+          };
+        });
+        const addChoiceBtn = card.querySelector('.add-choice-btn');
+        if (addChoiceBtn) {
+          addChoiceBtn.onclick = async () => {
+            q.choices.push('');
+            await saveCurrentDeck(true);
+            render();
+          };
+        }
+      });
+    }
+
+    // =========================================================
+    // 8. Export / Import JSON
+    // =========================================================
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function base64ToBlob(dataUrl, fallbackMime) {
+      const res = await fetch(dataUrl);
+      const blob = await res.blob();
+      if (!blob.type && fallbackMime) {
+        return new Blob([blob], { type: fallbackMime });
+      }
+      return blob;
+    }
+
+    async function exportDeckWithMedia(deck) {
+      try {
+        showToast('バックアップを作成中...');
+        const mediaBundle = {};
+        const ids = new Set();
+        for (const q of deck.questions) {
+          if (q.mediaId) ids.add(q.mediaId);
+          if (q.explanationMediaId) ids.add(q.explanationMediaId);
+        }
+        for (const id of ids) {
+          const rec = await dbGet('media', id);
+          if (rec && rec.blob) {
+            mediaBundle[id] = {
+              kind: rec.kind,
+              mimeType: rec.mimeType,
+              name: rec.name,
+              size: rec.size,
+              dataUrl: await blobToBase64(rec.blob)
+            };
+          }
+        }
+        const payload = {
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          deck,
+          media: mediaBundle
+        };
+        const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const safeName = (deck.title || 'quiz').replace(/[\\/:*?"<>|]/g, '_');
+        a.href = url;
+        a.download = `${safeName}_backup.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        showToast('バックアップを書き出しました');
+      } catch (err) {
+        console.error(err);
+        alert('書き出しに失敗しました。動画サイズが大きすぎる場合は分割をお試しください。');
+      }
+    }
+
+    document.getElementById('importFileInput').onchange = async (e) => {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      try {
+        showToast('読み込み中...');
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (!data.deck || !Array.isArray(data.deck.questions)) {
+          throw new Error('不正なファイル形式です');
+        }
+        const idMap = {};
+        if (data.media) {
+          for (const [oldId, m] of Object.entries(data.media)) {
+            const newId = uid('media');
+            const blob = await base64ToBlob(m.dataUrl, m.mimeType);
+            await dbPut('media', {
+              id: newId,
+              kind: m.kind,
+              mimeType: m.mimeType,
+              name: m.name,
+              size: blob.size,
+              blob
+            });
+            idMap[oldId] = newId;
+          }
+        }
+        const importedDeck = {
+          ...data.deck,
+          id: uid('deck'),
+          updatedAt: Date.now(),
+          questions: data.deck.questions.map((q) => ({
+            ...q,
+            id: uid('q'),
+            mediaId: q.mediaId ? idMap[q.mediaId] || null : null,
+            explanationMediaId: q.explanationMediaId ? idMap[q.explanationMediaId] || null : null
+          }))
+        };
+        await dbPut('decks', importedDeck);
+        decks.push(importedDeck);
+        currentDeckId = importedDeck.id;
+        playState.screen = 'start';
+        showToast('クイズを読み込みました');
+        render();
+      } catch (err) {
+        console.error(err);
+        alert('読み込みに失敗しました: ' + err.message);
+      }
+    };
+
+    // =========================================================
+    // 9. Controls & PWA Registration
+    // =========================================================
+    document.getElementById('exitEditBtn').onclick = () => {
+      currentMode = 'play';
+      playState.screen = 'start';
+      showToast('公開画面に戻りました');
+      render();
+    };
+
+    document.getElementById('deckSelect').onchange = (e) => {
+      currentDeckId = e.target.value;
+      playState.screen = 'start';
+      render();
+    };
+
+    document.getElementById('newDeckBtn').onclick = async () => {
+      const newDeck = {
+        id: uid('deck'),
+        title: '新しいクイズ',
+        description: '',
+        updatedAt: Date.now(),
+        questions: [
+          {
+            id: uid('q'),
+            text: '',
+            mediaId: null,
+            choices: ['', '', '', ''],
+            correctIndex: 0,
+            explanation: '',
+            explanationMediaId: null
+          }
+        ]
+      };
+      await dbPut('decks', newDeck);
+      decks.push(newDeck);
+      currentDeckId = newDeck.id;
+      showToast('新しいクイズを作成しました');
+      render();
+    };
+
+    document.getElementById('deleteDeckBtn').onclick = async () => {
+      if (decks.length <= 1) {
+        alert('最後の1つのクイズは削除できません。');
+        return;
+      }
+      const deck = getCurrentDeck();
+      if (!confirm(`「${deck.title}」を削除しますか？（中のメディアも消去されます）`)) return;
+      const mediaIds = [];
+      for (const q of deck.questions) {
+        if (q.mediaId) mediaIds.push(q.mediaId);
+        if (q.explanationMediaId) mediaIds.push(q.explanationMediaId);
+      }
+      await dbDelete('decks', deck.id);
+      decks = decks.filter((d) => d.id !== deck.id);
+      currentDeckId = decks[0].id;
+      for (const mId of mediaIds) {
+        await deleteMediaIfUnused(mId);
+      }
+      showToast('クイズを削除しました');
+      render();
+    };
+
+    async function registerPWA() {
+      const statusEl = document.getElementById('offlineStatus');
+      if ('serviceWorker' in navigator) {
+        try {
+          await navigator.serviceWorker.register('./sw.js');
+          await navigator.serviceWorker.ready;
+          statusEl.textContent = 'オフラインOK';
+          statusEl.classList.add('ready');
+        } catch (err) {
+          statusEl.textContent = 'ローカル動作';
+        }
+      } else {
+        statusEl.textContent = 'オフライン非対応';
+      }
+      if (navigator.storage && navigator.storage.persist) {
+        navigator.storage.persist().catch(() => {});
+      }
+    }
+
+    async function init() {
+      await openDB();
+      await loadSettings();
+      decks = await dbGetAll('decks');
+      if (decks.length === 0) {
+        const sample = createSampleDeck();
+        await dbPut('decks', sample);
+        decks = [sample];
+      }
+      decks.sort((a, b) => (a.updatedAt || 0) - (b.updatedAt || 0));
+      currentDeckId = decks[0].id;
+      await render();
+      registerPWA();
+    }
+
+    init();
+  </script>
+</body>
+</html>
